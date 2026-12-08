@@ -29,7 +29,6 @@
         <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Proyecto Zárate 2027</h1>
         <p class="text-sm text-slate-500 mt-1">Plataforma de Gestión Territorial y Militancia</p>
 
-        <!-- Frases doctrinarias rotativas -->
         <div class="mt-4 bg-sky-50/90 border border-sky-200 rounded-xl p-3.5 text-left relative">
           <p id="login-quote-text" class="text-xs sm:text-sm italic font-medium text-sky-950 leading-relaxed">"Donde existe una necesidad nace un derecho."</p>
           <div class="flex items-center justify-between mt-2">
@@ -45,7 +44,6 @@
           <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Alta Militante</button>
         </div>
 
-        <!-- Formulario Ingreso -->
         <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Usuario</label>
@@ -59,7 +57,6 @@
           <button type="submit" class="w-full py-3 rounded-xl pj-gradient text-white font-semibold text-sm shadow-lg hover:opacity-95 transition cursor-pointer">Ingresar al Comando Territorial</button>
         </form>
 
-        <!-- Formulario Alta Militante (Sin selección de rol: lo asigna Coordinación General) -->
         <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nombre y Apellido *</label>
@@ -100,7 +97,6 @@
   <!-- APLICACIÓN PRINCIPAL -->
   <div id="app-shell" class="min-h-screen flex flex-col hidden">
 
-    <!-- BARRA SUPERIOR INSTITUCIONAL -->
     <header class="pj-gradient text-white shadow-md sticky top-0 z-30 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -112,23 +108,19 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Estado Nube Firebase (solo @admin) -->
           <button type="button" id="btn-cloud" onclick="openCloudModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
             <span id="cloud-dot" class="w-2 h-2 rounded-full bg-red-400"></span>
             <span id="cloud-label">☁️ Modo Local</span>
           </button>
 
-          <!-- Botón Respaldo (solo @admin) -->
           <button type="button" id="btn-backup" onclick="openBackupModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition cursor-pointer">
             💾 Respaldo
           </button>
 
-          <!-- Botón Código App (solo @admin) -->
           <button type="button" id="btn-code" onclick="openDownloadAppModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold transition cursor-pointer">
             📲 Código App
           </button>
 
-          <!-- Identidad de usuario activo -->
           <div class="flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-xl">
             <div id="user-avatar" class="w-6 h-6 rounded-full bg-sky-300 text-slate-950 font-bold flex items-center justify-center text-xs">C</div>
             <div class="leading-tight">
@@ -143,7 +135,6 @@
         </div>
       </div>
 
-      <!-- MENÚ HORIZONTAL SUPERIOR SIEMPRE VISIBLE -->
       <nav class="bg-white text-slate-700 border-b border-slate-200 px-3 sm:px-6 py-2 overflow-x-auto custom-scrollbar">
         <div class="max-w-7xl mx-auto flex items-center gap-1.5 sm:gap-2 min-w-max">
           <button type="button" onclick="navigate('agenda')" id="nav-agenda" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
@@ -174,10 +165,9 @@
       </nav>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL -->
     <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-      <!-- VISTA 1 (INICIAL): AGENDA Y RECORRIDAS -->
+      <!-- VISTA 1: AGENDA Y RECORRIDAS -->
       <section id="view-agenda" class="space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -194,7 +184,6 @@
           <div id="events-list" class="space-y-3"><div class="py-10 text-center text-slate-400 text-xs">No hay actividades agendadas para este filtro.</div></div>
         </div>
 
-        <!-- Formulario Nueva Actividad (Solo Admin, Jefatura de Campaña y Redes y Medios) -->
         <div id="agenda-form-card" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 class="font-bold text-slate-900 text-base mb-1">Agendar Actividad Territorial</h3>
           <p class="text-xs text-slate-500 mb-4">Planificá caminatas, plenarios, operativos y reuniones barriales.</p>
@@ -278,7 +267,6 @@
           <span>🛡️ Modo Referente Barrial activo: estás operando exclusivamente sobre el barrio <strong id="zone-restriction-name"></strong>.</span>
         </div>
 
-        <!-- Importador Padrón -->
         <div id="padron-uploader-card" class="bg-gradient-to-r from-slate-900 to-sky-950 text-white p-5 rounded-2xl shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-2">
@@ -298,7 +286,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Formulario Nuevo Contacto -->
           <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
             <div class="flex items-center justify-between mb-4">
               <h3 class="font-bold text-slate-900">Registrar Contacto Territorial</h3>
@@ -394,11 +381,10 @@
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Demanda / Observaciones</label>
                 <textarea id="c-notes" rows="2" placeholder="Inquietudes del vecino, necesidades del barrio..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
               </div>
-              <button type="submit" class="w-full py-2.5 rounded-xl pj-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition cursor-pointer">💾 Guardar Contacto</button>
+              <button type="submit" id="btn-save-contact" class="w-full py-2.5 rounded-xl pj-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition cursor-pointer">💾 Guardar Contacto</button>
             </form>
           </div>
 
-          <!-- Tabla de Contactos -->
           <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div class="flex items-center gap-2">
@@ -659,13 +645,12 @@
     </main>
   </div>
 
-  <!-- MODAL NOTIFICACIÓN / MENSAJE -->
+  <!-- MODALES -->
   <div id="toast-modal" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-3 max-w-sm hidden">
     <span id="toast-message"></span>
     <button type="button" onclick="closeModal('toast-modal')" class="text-slate-400 hover:text-white font-bold">✕</button>
   </div>
 
-  <!-- MODAL CONFIRMACIÓN -->
   <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <h3 class="font-bold text-slate-900 text-base">Confirmar acción</h3>
@@ -677,7 +662,6 @@
     </div>
   </div>
 
-  <!-- MODAL AGREGAR BARRIO -->
   <div id="add-barrio-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -705,7 +689,6 @@
     </div>
   </div>
 
-  <!-- MODAL EDITAR CONTACTO -->
   <div id="edit-contact-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -814,7 +797,6 @@
     </div>
   </div>
 
-  <!-- MODAL VER ACTIVIDAD AGENDA -->
   <div id="view-event-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -846,7 +828,6 @@
     </div>
   </div>
 
-  <!-- MODAL EDITAR ACTIVIDAD AGENDA -->
   <div id="edit-event-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -920,7 +901,6 @@
     </div>
   </div>
 
-  <!-- MODAL GEOLOCALIZACIÓN / MAPA INTERACTIVO -->
   <div id="geo-picker-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between border-b pb-2.5">
@@ -954,7 +934,6 @@
     </div>
   </div>
 
-  <!-- MODAL COINCIDENCIAS MÚLTIPLES PADRÓN -->
   <div id="padron-matches-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -972,7 +951,6 @@
     </div>
   </div>
 
-  <!-- MODAL NUBE COMPARTIDA (SOLO @admin) -->
   <div id="cloud-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -991,7 +969,6 @@
     </div>
   </div>
 
-  <!-- MODAL RESPALDO (SOLO @admin) -->
   <div id="backup-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -1012,7 +989,6 @@
     </div>
   </div>
 
-  <!-- MODAL CÓDIGO DE LA APP (SOLO @admin) -->
   <div id="download-app-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -1380,7 +1356,8 @@
       customBarrios: { "Zárate": [], "Lima": [], "Escalada / Zona Islas": [] },
       tareas: [],
       posteos: [],
-      videos: []
+      videos: [],
+      deletedIds: []
     };
 
     let currentUser = null;
@@ -1400,6 +1377,8 @@
     let geoSelectedLabel = "";
     let geoStreetLayer = null;
     let geoSatLayer = null;
+    let isSavingToCloud = false;
+    let lastLocalMutationTs = 0;
 
     function getCurrentPermissions() {
       const role = currentUser?.role || "Militante";
@@ -1436,13 +1415,19 @@
     let initialCloudSyncDone = false;
 
     function mergeById(localArr, remoteArr, idField = "id") {
+      const deletedSet = new Set(Array.isArray(appState.deletedIds) ? appState.deletedIds : []);
       const map = new Map();
       (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
-        if (item && item[idField]) map.set(item[idField], item);
+        if (item && item[idField] && !deletedSet.has(item[idField])) {
+          map.set(item[idField], item);
+        }
       });
       (Array.isArray(localArr) ? localArr : []).forEach(item => {
-        if (item && item[idField] && !map.has(item[idField])) {
-          map.set(item[idField], item);
+        if (item && item[idField] && !deletedSet.has(item[idField])) {
+          const existing = map.get(item[idField]);
+          if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+            map.set(item[idField], item);
+          }
         }
       });
       return Array.from(map.values());
@@ -1485,6 +1470,7 @@
           if (!Array.isArray(appState.tareas)) appState.tareas = [];
           if (!Array.isArray(appState.posteos)) appState.posteos = [];
           if (!Array.isArray(appState.videos)) appState.videos = [];
+          if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
           appState.users = mergeUsers(appState.users, []);
         } catch (e) { console.error(e); }
       }
@@ -1507,7 +1493,11 @@
       syncFromCloud(true).then(() => {
         syncPadronFromCloud(true);
       });
-      setInterval(() => syncFromCloud(true), 12000);
+      setInterval(() => {
+        if (!isSavingToCloud && (Date.now() - lastLocalMutationTs > 6000)) {
+          syncFromCloud(true);
+        }
+      }, 15000);
     }
 
     function persistLocal() {
@@ -1520,7 +1510,8 @@
           customBarrios: appState.customBarrios,
           tareas: appState.tareas,
           posteos: appState.posteos,
-          videos: appState.videos
+          videos: appState.videos,
+          deletedIds: (appState.deletedIds || []).slice(-300)
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweightState));
       } catch (e) {
@@ -1631,14 +1622,45 @@
     }
 
     async function pushToCloud() {
+      lastLocalMutationTs = Date.now();
       persistLocal();
       const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
-      if (!url) return;
+      if (!url) return false;
+      isSavingToCloud = true;
       try {
         updateCloudUI("syncing");
-        if (!initialCloudSyncDone) {
-          await syncFromCloud(true);
-        }
+        // Traer cambios remotos antes de escribir para no pisar registros de otros compañeros
+        try {
+          const preRes = await fetch(`${url}/zarate2027.json`);
+          if (preRes.ok) {
+            const remoteData = await preRes.json();
+            if (remoteData) {
+              if (Array.isArray(remoteData.users) && remoteData.users.length) {
+                appState.users = mergeUsers(appState.users, remoteData.users);
+              }
+              if (Array.isArray(remoteData.contacts)) {
+                appState.contacts = mergeById(appState.contacts, remoteData.contacts);
+              }
+              if (Array.isArray(remoteData.events)) {
+                appState.events = mergeById(appState.events, remoteData.events);
+                appState.events.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+              }
+              if (remoteData.customBarrios) {
+                appState.customBarrios = mergeCustomBarrios(appState.customBarrios, remoteData.customBarrios);
+              }
+              if (Array.isArray(remoteData.tareas)) {
+                appState.tareas = mergeById(appState.tareas, remoteData.tareas);
+              }
+              if (Array.isArray(remoteData.posteos)) {
+                appState.posteos = mergeById(appState.posteos, remoteData.posteos);
+              }
+              if (Array.isArray(remoteData.videos)) {
+                appState.videos = mergeById(appState.videos, remoteData.videos);
+              }
+            }
+          }
+        } catch (e) {}
+
         const payload = {
           users: appState.users,
           contacts: appState.contacts,
@@ -1654,28 +1676,37 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
+        initialCloudSyncDone = true;
+        lastLocalMutationTs = Date.now();
+        persistLocal();
         updateCloudUI(res.ok ? "online" : "error");
+        return res.ok;
       } catch (err) {
         updateCloudUI("error");
+        return false;
+      } finally {
+        isSavingToCloud = false;
       }
     }
 
     async function syncFromCloud(silent = false) {
+      if (isSavingToCloud) return;
       const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
       if (!url) return;
       try {
         const res = await fetch(`${url}/zarate2027.json`);
         if (!res.ok) { updateCloudUI("error"); return; }
+        if (isSavingToCloud) return;
         const data = await res.json();
         if (data) {
           if (Array.isArray(data.users) && data.users.length) {
             appState.users = mergeUsers(appState.users, data.users);
           }
           if (Array.isArray(data.contacts)) {
-            appState.contacts = initialCloudSyncDone ? data.contacts : mergeById(appState.contacts, data.contacts);
+            appState.contacts = mergeById(appState.contacts, data.contacts);
           }
           if (Array.isArray(data.events)) {
-            appState.events = initialCloudSyncDone ? data.events : mergeById(appState.events, data.events);
+            appState.events = mergeById(appState.events, data.events);
             appState.events.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
           }
           if (data.customBarrios) {
@@ -1683,13 +1714,13 @@
             refreshAllBarriosDropdowns();
           }
           if (Array.isArray(data.tareas)) {
-            appState.tareas = initialCloudSyncDone ? data.tareas : mergeById(appState.tareas, data.tareas);
+            appState.tareas = mergeById(appState.tareas, data.tareas);
           }
           if (Array.isArray(data.posteos)) {
-            appState.posteos = initialCloudSyncDone ? data.posteos : mergeById(appState.posteos, data.posteos);
+            appState.posteos = mergeById(appState.posteos, data.posteos);
           }
           if (Array.isArray(data.videos)) {
-            appState.videos = initialCloudSyncDone ? data.videos : mergeById(appState.videos, data.videos);
+            appState.videos = mergeById(appState.videos, data.videos);
           }
           persistLocal();
           if (currentUser) {
@@ -1763,7 +1794,6 @@
       const pass = document.getElementById("reg-pass").value.trim();
       const errBox = document.getElementById("reg-error");
 
-      // Traer usuarios más recientes de Firebase antes de validar duplicados
       await syncFromCloud(true);
 
       if (appState.users.some(x => x.username.toLowerCase() === username)) {
@@ -1772,7 +1802,6 @@
         return;
       }
       errBox.classList.add("hidden");
-      // Todo alta pública entra como Militante; solo Administrador asigna niveles superiores
       const newUser = { username, pass, name, zone, role: "Militante", registeredAt: new Date().toLocaleDateString("es-AR") };
       appState.users.push(newUser);
       currentUser = newUser;
@@ -1801,12 +1830,10 @@
         if (btn) btn.classList.toggle("hidden", !perms.tabs.includes(tab));
       });
 
-      // Exclusivo Coordinación General (@admin): Nube, Respaldo y Código App
       document.getElementById("btn-cloud")?.classList.toggle("hidden", !isRoot);
       document.getElementById("btn-backup")?.classList.toggle("hidden", !isRoot);
       document.getElementById("btn-code")?.classList.toggle("hidden", !isRoot);
 
-      // Formulario de Agenda solo para Admin, Jefatura y Redes
       document.getElementById("agenda-form-card")?.classList.toggle("hidden", !perms.canEditAgenda);
 
       document.getElementById("padron-uploader-card")?.classList.toggle("hidden", !perms.canUploadPadron);
@@ -1868,7 +1895,6 @@
       if (pKpi) pKpi.textContent = appState.padron.length.toLocaleString();
     }
 
-    // TABLEROS: TAREAS PENDIENTES, POSTEOS PENDIENTES Y VIDEO RESUMEN
     function saveBoardItem(e, section) {
       e.preventDefault();
       const perms = getCurrentPermissions();
@@ -1893,7 +1919,8 @@
         done: false,
         visibleTo: checkedRoles,
         createdBy: currentUser ? currentUser.name : "Sistema",
-        createdAt: new Date().toLocaleDateString("es-AR")
+        createdAt: new Date().toLocaleDateString("es-AR"),
+        updatedAt: Date.now()
       });
 
       textarea.value = "";
@@ -1907,12 +1934,15 @@
       const item = appState[section].find(x => x.id === id);
       if (!item) return;
       item.done = !item.done;
+      item.updatedAt = Date.now();
       pushToCloud();
       renderBoardSection(section);
     }
 
     function deleteBoardItem(section, id) {
       askConfirm("¿Eliminar este elemento de la lista?", () => {
+        if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
+        appState.deletedIds.push(id);
         appState[section] = (appState[section] || []).filter(x => x.id !== id);
         pushToCloud();
         renderBoardSection(section);
@@ -1953,7 +1983,6 @@
       }).join("");
     }
 
-    // PADRÓN Y CRUCE INTELIGENTE
     function detectZoneFromAddress(address) {
       if (!address || address.length < 4) return "";
       const normAddr = address.toUpperCase();
@@ -2230,13 +2259,15 @@
       }
     }
 
-    // CONTACTOS CRUD
     async function geocodeContactAddress(address, city, zone) {
       if (!address) return null;
       try {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 3000);
         const locQuery = city === "Lima" ? "Lima, Zárate, Buenos Aires, Argentina" : "Zárate, Buenos Aires, Argentina";
         const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address + ", " + locQuery)}`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(tid);
         const data = await res.json();
         if (data && data.length) {
           return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
@@ -2247,22 +2278,20 @@
 
     async function saveContact(e) {
       e.preventDefault();
+      const saveBtn = document.getElementById("btn-save-contact");
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "⏳ Guardando...";
+      }
+
       const address = document.getElementById("c-address").value.trim();
       const city = document.getElementById("c-city").value;
       const zone = document.getElementById("c-zone").value;
       let lat = document.getElementById("c-lat").value ? parseFloat(document.getElementById("c-lat").value) : null;
       let lng = document.getElementById("c-lng").value ? parseFloat(document.getElementById("c-lng").value) : null;
 
-      if ((lat === null || lng === null) && address) {
-        const geo = await geocodeContactAddress(address, city, zone);
-        if (geo) {
-          lat = geo.lat;
-          lng = geo.lng;
-        }
-      }
-
       const contact = {
-        id: "c_" + Date.now(),
+        id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         dni: document.getElementById("c-dni").value.trim(),
         phone: document.getElementById("c-phone").value.trim(),
         lastname: document.getElementById("c-lastname").value.trim(),
@@ -2278,8 +2307,11 @@
         accessLevel: document.getElementById("c-access-level").value || "Sin acceso",
         notes: document.getElementById("c-notes").value.trim(),
         createdBy: currentUser ? currentUser.name : "Sistema",
-        createdAt: new Date().toLocaleDateString("es-AR")
+        createdAt: new Date().toLocaleDateString("es-AR"),
+        updatedAt: Date.now()
       };
+
+      // Guardado inmediato local y en la nube sin esperar geocodificación externa
       appState.contacts.unshift(contact);
       e.target.reset();
       document.getElementById("c-lat").value = "";
@@ -2292,9 +2324,33 @@
         updateBarriosDropdown("c-city", "c-zone", false);
         document.getElementById("c-zone").value = currentUser.zone;
       }
-      pushToCloud();
+
       refreshAllViews();
-      showToast(lat && lng ? "Contacto guardado y geolocalizado en el mapa." : "Contacto guardado y sincronizado.");
+      const synced = await pushToCloud();
+      refreshAllViews();
+
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Guardar Contacto";
+      }
+
+      showToast(synced ? "Contacto guardado y sincronizado en la nube." : "Contacto guardado localmente.");
+
+      // Geolocalización en segundo plano si tiene dirección y no tenía coordenadas manuales
+      if ((lat === null || lng === null) && address) {
+        geocodeContactAddress(address, city, zone).then(geo => {
+          if (geo) {
+            const target = appState.contacts.find(x => x.id === contact.id);
+            if (target) {
+              target.lat = geo.lat;
+              target.lng = geo.lng;
+              target.updatedAt = Date.now();
+              pushToCloud();
+              renderContacts();
+            }
+          }
+        });
+      }
     }
 
     function renderContacts() {
@@ -2401,14 +2457,6 @@
       let lat = document.getElementById("edit-c-lat").value ? parseFloat(document.getElementById("edit-c-lat").value) : null;
       let lng = document.getElementById("edit-c-lng").value ? parseFloat(document.getElementById("edit-c-lng").value) : null;
 
-      if ((lat === null || lng === null) && address) {
-        const geo = await geocodeContactAddress(address, city, zone);
-        if (geo) {
-          lat = geo.lat;
-          lng = geo.lng;
-        }
-      }
-
       appState.contacts[idx] = {
         ...appState.contacts[idx],
         dni: document.getElementById("edit-c-dni").value.trim(),
@@ -2424,16 +2472,34 @@
         affinity: document.getElementById("edit-c-affinity").value,
         org: document.getElementById("edit-c-org").value.trim(),
         accessLevel: document.getElementById("edit-c-access-level").value || "Sin acceso",
-        notes: document.getElementById("edit-c-notes").value.trim()
+        notes: document.getElementById("edit-c-notes").value.trim(),
+        updatedAt: Date.now()
       };
       closeModal("edit-contact-modal");
-      pushToCloud();
       refreshAllViews();
+      await pushToCloud();
       showToast("Contacto actualizado.");
+
+      if ((lat === null || lng === null) && address) {
+        geocodeContactAddress(address, city, zone).then(geo => {
+          if (geo) {
+            const target = appState.contacts.find(x => x.id === id);
+            if (target) {
+              target.lat = geo.lat;
+              target.lng = geo.lng;
+              target.updatedAt = Date.now();
+              pushToCloud();
+              renderContacts();
+            }
+          }
+        });
+      }
     }
 
     function deleteContact(id) {
       askConfirm("¿Eliminar este contacto de la base compartida?", () => {
+        if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
+        appState.deletedIds.push(id);
         appState.contacts = appState.contacts.filter(x => x.id !== id);
         pushToCloud();
         refreshAllViews();
@@ -2456,7 +2522,6 @@
       a.click();
     }
 
-    // AGENDA CRUD
     function saveEvent(e) {
       e.preventDefault();
       if (!getCurrentPermissions().canEditAgenda) {
@@ -2480,7 +2545,8 @@
         lng: document.getElementById("ev-lng").value ? parseFloat(document.getElementById("ev-lng").value) : null,
         notes: document.getElementById("ev-notes").value.trim(),
         visibleTo: checkedRoles,
-        createdBy: currentUser ? currentUser.name : "Sistema"
+        createdBy: currentUser ? currentUser.name : "Sistema",
+        updatedAt: Date.now()
       };
       appState.events.push(ev);
       appState.events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
@@ -2497,6 +2563,8 @@
     function deleteEvent(id) {
       if (!getCurrentPermissions().canEditAgenda) return;
       askConfirm("¿Eliminar esta actividad de la agenda?", () => {
+        if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
+        appState.deletedIds.push(id);
         appState.events = appState.events.filter(x => x.id !== id);
         pushToCloud();
         refreshAllViews();
@@ -2594,7 +2662,8 @@
         lat: document.getElementById("edit-ev-lat").value ? parseFloat(document.getElementById("edit-ev-lat").value) : null,
         lng: document.getElementById("edit-ev-lng").value ? parseFloat(document.getElementById("edit-ev-lng").value) : null,
         notes: document.getElementById("edit-ev-notes").value.trim(),
-        visibleTo: checkedRoles
+        visibleTo: checkedRoles,
+        updatedAt: Date.now()
       };
       appState.events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
       closeModal("edit-event-modal");
@@ -2926,7 +2995,6 @@
       }
     }
 
-    // DASHBOARD CHARTS
     function renderDashboard() {
       const total = appState.contacts.length;
       const affiliates = appState.contacts.filter(c => c.affiliated === "Sí").length;
@@ -2977,7 +3045,6 @@
       }
     }
 
-    // MAPA LEAFLET
     function initOrRefreshMap() {
       if (!mapInstance) {
         mapInstance = L.map("map").setView([-34.0981, -59.0285], 13);
@@ -3040,7 +3107,6 @@
       }
     }
 
-    // EQUIPO Y CAMBIO DE NIVELES (ADMINISTRADOR VE TODOS LOS REGISTRADOS Y MODIFICA ACCESOS)
     function renderTeam() {
       const canManage = canManageUsersAndRoles();
       const countEl = document.getElementById("team-total-count");
@@ -3113,7 +3179,6 @@
       });
     }
 
-    // MODALES DE NUBE, RESPALDO Y CÓDIGO (BLOQUEADOS EXCEPTO PARA @admin)
     function openCloudModal() {
       if (!isRootAdminUser()) return;
       document.getElementById("firebase-url-input").value = appState.firebaseUrl || DEFAULT_FIREBASE_URL;

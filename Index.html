@@ -1,236 +1,2963 @@
-Partido Justicialista · Zárate
-Proyecto Zárate 2027
-Plataforma de Gestión Territorial y Militancia
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyecto Zárate — Comando Territorial 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .pj-gradient { background: linear-gradient(135deg, #003366 0%, #0055a5 60%, #0284c7 100%); }
+    .nav-tab.active { background-color: #0284c7; color: #ffffff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35); }
+    #map { height: 540px; width: 100%; border-radius: 0.75rem; z-index: 1; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @media print { .no-print { display: none !important; } }
+  </style></head>
+<body class="antialiased selection:bg-sky-200 selection:text-sky-900">
 
-"Donde existe una necesidad nace un derecho."
+  <!-- PANTALLA DE LOGIN -->
+  <div id="login-screen" class="min-h-screen pj-gradient flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-md w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-white/30">
+      <!-- Encabezado sin bandera -->
+      <div class="p-7 text-center border-b border-slate-100">
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-sky-100 text-sky-800 mb-2">Partido Justicialista · Zárate</span>
+        <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Proyecto Zárate 2027</h1>
+        <p class="text-sm text-slate-500 mt-1">Plataforma de Gestión Territorial y Militancia</p>
 
-— Eva Perón Otra frase ↻
-Ingresar Alta Militante
-Usuario 
-Ingresá tu usuario
-Contraseña 
-••••••••
-Ingresar al Comando Territorial
-Nombre y Apellido * 
-Ej: María Gómez
-Usuario * 
-mgomez
-Ciudad / Localidad 
-Zárate
-Barrio 
-Centro
-Nivel de Usuario 
-Militante
-Contraseña * 
-Crear clave
-Crear Cuenta y Entrar
-PZ
-Proyecto Zárate 2027
-"Donde existe una necesidad nace un derecho."
+        <!-- Frases doctrinarias rotativas -->
+        <div class="mt-4 bg-sky-50/90 border border-sky-200 rounded-xl p-3.5 text-left relative">
+          <p id="login-quote-text" class="text-xs sm:text-sm italic font-medium text-sky-950 leading-relaxed">"Donde existe una necesidad nace un derecho."</p>
+          <div class="flex items-center justify-between mt-2">
+            <span id="login-quote-author" class="text-[11px] font-bold uppercase tracking-wider text-sky-700">— Eva Perón</span>
+            <button type="button" onclick="rotateLoginQuote()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-800 underline cursor-pointer">Otra frase ↻</button>
+          </div>
+        </div>
+      </div>
 
-☁️ Modo Local 💾 Respaldo 📲 Código App
-C
-Coordinación General
+      <div class="p-6 sm:p-7">
+        <div class="flex rounded-xl bg-slate-100 p-1 mb-5">
+          <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer">Ingresar</button>
+          <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Alta Militante</button>
+        </div>
 
-Administrador · Centro
+        <!-- Formulario Ingreso (sin cartel visible de usuario/clave) -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Usuario</label>
+            <input type="text" id="login-user" required="" autocomplete="username" placeholder="Ingresá tu usuario" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Contraseña</label>
+            <input type="password" id="login-pass" required="" autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none text-sm">
+          </div>
+          <div id="login-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5"></div>
+          <button type="submit" class="w-full py-3 rounded-xl pj-gradient text-white font-semibold text-sm shadow-lg hover:opacity-95 transition cursor-pointer">Ingresar al Comando Territorial</button>
+        </form>
 
-🚪 Salir
-📅 Agenda y Recorridas 👥 Contactos y Padrón 🗺️ Mapa Territorial 📊 Tablero Político 🛡️ Equipo y Niveles
-Cronograma de Actividades y Recorridas
-Visibilidad filtrada según tu nivel de acceso
-HOY Próximos 7 días Total
-No hay actividades agendadas para este filtro.
-Agendar Actividad Territorial
-Planificá caminatas, plenarios, operativos y reuniones barriales.
+        <!-- Formulario Alta Militante -->
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nombre y Apellido *</label>
+            <input type="text" id="reg-name" required="" placeholder="Ej: María Gómez" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Usuario *</label>
+              <input type="text" id="reg-user" required="" placeholder="mgomez" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Ciudad / Localidad</label>
+              <select id="reg-city" onchange="updateRegBarrios()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500 bg-white">
+                <option value="Zárate">Zárate</option>
+                <option value="Lima">Lima</option>
+                <option value="Escalada / Zona Islas">Escalada / Zona Islas</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Barrio</label>
+            <select id="reg-zone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500 bg-white"><option value="Centro">Centro</option><option value="Villa Angus">Villa Angus</option><option value="Villa Massoni">Villa Massoni</option><option value="Villa Florida">Villa Florida</option><option value="Villa Fox">Villa Fox</option><option value="Matadero">Matadero</option><option value="Villa Smithfield - CAP">Villa Smithfield - CAP</option><option value="FONAVI">FONAVI</option><option value="ATEPAM">ATEPAM</option><option value="Obrero">Obrero</option><option value="Pitrau - Ferroviarios">Pitrau - Ferroviarios</option><option value="Zárate">Zárate</option><option value="Villa Carmencita">Villa Carmencita</option><option value="12 de Octubre">12 de Octubre</option><option value="Alte. G. Brown">Alte. G. Brown</option><option value="Capdepon">Capdepon</option><option value="25 de Mayo">25 de Mayo</option><option value="Bayer">Bayer</option><option value="Mitre">Mitre</option><option value="San Jacinto">San Jacinto</option><option value="Orsi - Las Casuarinas">Orsi - Las Casuarinas</option><option value="Burgar">Burgar</option><option value="Alberto">Alberto</option><option value="6 de Agosto">6 de Agosto</option><option value="Provincia y Municipio">Provincia y Municipio</option><option value="Villa Negri">Villa Negri</option><option value="Villa Nueva">Villa Nueva</option><option value="Pro Tierra">Pro Tierra</option><option value="Mariano Moreno">Mariano Moreno</option><option value="Agua y Energía">Agua y Energía</option><option value="María Auxiliadora">María Auxiliadora</option><option value="San Miguel">San Miguel</option><option value="La Esmeralda">La Esmeralda</option><option value="Saavedra">Saavedra</option><option value="Bosch">Bosch</option><option value="Villa Eugenia">Villa Eugenia</option><option value="Antártida Argentina">Antártida Argentina</option><option value="Solidaridad III (COVEPAM V)">Solidaridad III (COVEPAM V)</option><option value="Artesanía">Artesanía</option><option value="COVEPAM I">COVEPAM I</option><option value="San Esteban">San Esteban</option><option value="Juana María">Juana María</option><option value="Pecorena">Pecorena</option><option value="España">España</option><option value="La Ilusión">La Ilusión</option><option value="19 Casillas">19 Casillas</option><option value="COVEPAM III">COVEPAM III</option><option value="COVEPAM IV">COVEPAM IV</option><option value="El Progreso">El Progreso</option><option value="COVEPAM VII">COVEPAM VII</option><option value="Unión y Fuerza">Unión y Fuerza</option><option value="COVEPAM VI">COVEPAM VI</option><option value="Meteor">Meteor</option><option value="La Emilia">La Emilia</option><option value="Santa Lucía">Santa Lucía</option><option value="Las Violetas">Las Violetas</option><option value="La Esperanza">La Esperanza</option><option value="Los Fresnos">Los Fresnos</option><option value="16 de Mayo">16 de Mayo</option><option value="Los Ceibos">Los Ceibos</option><option value="Puerto 1">Puerto 1</option><option value="Vipermun">Vipermun</option><option value="Aldea Suiza">Aldea Suiza</option><option value="Azcarate">Azcarate</option><option value="Moisés Lintridis 1">Moisés Lintridis 1</option><option value="Moisés Lintridis 2">Moisés Lintridis 2</option><option value="Victoria">Victoria</option><option value="Visa">Visa</option><option value="La Ponderosa">La Ponderosa</option><option value="Reysol">Reysol</option><option value="San Luis - Malvicino">San Luis - Malvicino</option><option value="Los Rosales">Los Rosales</option></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Nivel de Usuario</label>
+              <select id="reg-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500 bg-white">
+                <option value="Militante">Militante</option>
+                <option value="Referentes Barriales">Referentes Barriales</option>
+                <option value="Redes y Medios">Redes y Medios</option>
+                <option value="Jefatura de Campaña">Jefatura de Campaña</option>
+                <option value="Administrador">Administrador</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Contraseña *</label>
+              <input type="password" id="reg-pass" required="" placeholder="Crear clave" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+          <div id="reg-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl p-2"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow transition cursor-pointer">Crear Cuenta y Entrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
 
-Título de la Actividad * 
-Ej: Caminata y timbreo Villa Fox
-Fecha * 
- 
-Hora Inicio * 
-5:00 p.m.
-Hora Fin 
- 
-Barrio / Lugar de Encuentro (opcional)
-Ej: Plaza Mitre, UB Lima o Llamada / Virtual
- 📍 Ubicar Mapa
-Información Relevante 
-Coordinador, objetivos, materiales o datos clave...
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-shell" class="min-h-screen flex flex-col hidden">
 
-Niveles que pueden ver esta actividad *
- Administrador  Jefatura de Campaña  Redes y Medios  Referentes Barriales  Militante
-📅 Guardar en Agenda
-🛡️ Modo Referente Barrial activo: estás operando exclusivamente sobre el barrio .
-BASE ELECTORAL ZÁRATE 0 registros cargados
-Cruce Inteligente con Padrón Municipal (Excel / CSV)
-Subí el padrón para autocompletar DNI, domicilio, barrio y afiliación al buscar vecinos.
+    <!-- BARRA SUPERIOR INSTITUCIONAL -->
+    <header class="pj-gradient text-white shadow-md sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-sky-300 text-lg">PZ</div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight">Proyecto Zárate 2027</h1>
+            <p id="header-quote" class="text-[11px] text-sky-200 italic truncate max-w-xs sm:max-w-md">"Donde existe una necesidad nace un derecho."</p>
+          </div>
+        </div>
 
-📂 Cargar Padrón (.xlsx / .csv) Sin archivos seleccionados Limpiar
-Registrar Contacto Territorial
-🔍 Buscar en Padrón
-DNI 
-Ej: 28456789
-Teléfono / WhatsApp 
-3487-...
-Apellido * 
-Apellido
-Nombre * 
-Nombre
-Domicilio (Calle y Altura)
-Ej: Justa Lima 450
- 📍 Ubicar
-Ciudad / Localidad 
-Zárate
-Barrio 
-Centro
-Afiliación PJ 
-No afiliado
-Posicionamiento 
-Núcleo Duro
-Referente / Institución 
-Ej: Club, Comedor, Vecinal
-Nivel de acceso 
-Sin acceso
-Demanda / Observaciones 
-Inquietudes del vecino, necesidades del barrio...
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Estado Nube Firebase -->
+          <button type="button" onclick="openCloudModal()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <span id="cloud-dot" class="w-2 h-2 rounded-full bg-red-400"></span>
+            <span id="cloud-label">☁️ Modo Local</span>
+          </button>
 
-💾 Guardar Contacto
-Nómina de Contactos (0)
-🔍 Consultar Padrón (DNI / Apellido)
-Buscar apellido, DNI, dirección...
- 
-Afiliación: Todos
- 
-Todas las localidades
- 
-Todos los barrios
- ⬇️ Excel/CSV
-Vecino / DNI	Barrio y Dirección	Estado	Cargado por	Acciones
-No hay contactos registrados en esta vista.
-Mapa Georreferenciado de Zárate, Lima y Escalada
-Visualización territorial de vecinos geolocalizados diferenciados por color según posicionamiento.
+          <!-- Botón Respaldo (según permiso) -->
+          <button type="button" id="btn-backup" onclick="openBackupModal()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition cursor-pointer">
+            💾 Respaldo
+          </button>
 
-Núcleo Duro Referente Militante Simpatizante Indeciso Opositor
+          <!-- Botón Código App (solo Administrador) -->
+          <button type="button" id="btn-code" onclick="openDownloadAppModal()" class="px-2.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-bold transition cursor-pointer">
+            📲 Código App
+          </button>
 
-Todas las localidades
- 
-Todos los barrios
- 
-Todos los posicionamientos
-Contactos Reales 👥
-0
+          <!-- Identidad de usuario activo -->
+          <div class="flex items-center gap-2 bg-black/20 px-3 py-1.5 rounded-xl">
+            <div id="user-avatar" class="w-6 h-6 rounded-full bg-sky-300 text-slate-950 font-bold flex items-center justify-center text-xs">C</div>
+            <div class="leading-tight">
+              <p id="user-display-name" class="text-xs font-bold">Coordinación General</p>
+              <p id="user-display-role" class="text-[10px] text-sky-200">Administrador · Centro</p>
+            </div>
+          </div>
 
-Vecinos relevados en territorio
+          <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-xl bg-red-500/85 hover:bg-red-600 text-white text-xs font-bold transition cursor-pointer">
+            🚪 Salir
+          </button>
+        </div>
+      </div>
 
-Afiliados PJ ✌️
-0
+      <!-- MENÚ HORIZONTAL SUPERIOR SIEMPRE VISIBLE -->
+      <nav class="bg-white text-slate-700 border-b border-slate-200 px-3 sm:px-6 py-2 overflow-x-auto custom-scrollbar">
+        <div class="max-w-7xl mx-auto flex items-center gap-1.5 sm:gap-2 min-w-max">
+          <button type="button" onclick="navigate('agenda')" id="nav-agenda" class="nav-tab active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            📅 Agenda y Recorridas
+          </button>
+          <button type="button" onclick="navigate('contactos')" id="nav-contactos" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            👥 Contactos y Padrón
+          </button>
+          <button type="button" onclick="navigate('mapa')" id="nav-mapa" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            🗺️ Mapa Territorial
+          </button>
+          <button type="button" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            📊 Tablero Político
+          </button>
+          <button type="button" onclick="navigate('equipo')" id="nav-equipo" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-100 transition cursor-pointer">
+            🛡️ Equipo y Niveles
+          </button>
+        </div>
+      </nav>
+    </header>
 
-0% del padrón relevado
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
 
-Adhesión / Indecisos 📈
-0
+      <!-- VISTA 1 (INICIAL): AGENDA Y RECORRIDAS -->
+      <section id="view-agenda" class="space-y-6">
+        <!-- Cronograma de Actividades (Arriba) -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Cronograma de Actividades y Recorridas</h2>
+              <span class="text-xs text-slate-500">Visibilidad filtrada según tu nivel de acceso</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="agenda-filter-hoy" onclick="setAgendaFilter('hoy')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">HOY</button>
+              <button type="button" id="agenda-filter-7dias" onclick="setAgendaFilter('7dias')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">Próximos 7 días</button>
+              <button type="button" id="agenda-filter-total" onclick="setAgendaFilter('total')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-xs transition cursor-pointer">Total</button>
+            </div>
+          </div>
+          <div id="events-list" class="space-y-3"><div class="py-10 text-center text-slate-400 text-xs">No hay actividades agendadas para este filtro.</div></div>
+        </div>
 
-0 indecisos a fidelizar
+        <!-- Formulario Nueva Actividad (Debajo) -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-base mb-1">Agendar Actividad Territorial</h3>
+          <p class="text-xs text-slate-500 mb-4">Planificá caminatas, plenarios, operativos y reuniones barriales.</p>
+          <form onsubmit="saveEvent(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Título de la Actividad *</label>
+                <input type="text" id="ev-title" required placeholder="Ej: Caminata y timbreo Villa Fox" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha *</label>
+                <input type="date" id="ev-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hora Inicio *</label>
+                  <input type="time" id="ev-time" required value="17:00" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Hora Fin</label>
+                  <input type="time" id="ev-end-time" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+              </div>
+            </div>
 
-Base Padrón Zárate 🗂️
-0
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Barrio / Lugar de Encuentro (opcional)</label>
+                <div class="flex gap-2">
+                  <input type="text" id="ev-location" placeholder="Ej: Plaza Mitre, UB Lima o Llamada / Virtual" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                  <button type="button" onclick="openEventLocationPicker('new')" title="Ubicar o elegir punto en el mapa" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold flex items-center gap-1 whitespace-nowrap transition cursor-pointer">
+                    📍 Ubicar Mapa
+                  </button>
+                </div>
+                <input type="hidden" id="ev-lat">
+                <input type="hidden" id="ev-lng">
+                <p id="ev-coords-badge" class="hidden text-[11px] font-semibold text-emerald-700 mt-1"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Información Relevante</label>
+                <textarea id="ev-notes" rows="2" placeholder="Coordinador, objetivos, materiales o datos clave..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+              </div>
+            </div>
 
-Registros indexados para cruce
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Niveles que pueden ver esta actividad *</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                  <input type="checkbox" name="ev-roles" value="Administrador" checked disabled class="rounded text-sky-600">
+                  <span>Administrador</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                  <input type="checkbox" name="ev-roles" value="Jefatura de Campaña" checked class="rounded text-sky-600">
+                  <span>Jefatura de Campaña</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                  <input type="checkbox" name="ev-roles" value="Redes y Medios" checked class="rounded text-sky-600">
+                  <span>Redes y Medios</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                  <input type="checkbox" name="ev-roles" value="Referentes Barriales" checked class="rounded text-sky-600">
+                  <span>Referentes Barriales</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+                  <input type="checkbox" name="ev-roles" value="Militante" checked class="rounded text-sky-600">
+                  <span>Militante</span>
+                </label>
+              </div>
+            </div>
 
-Despliegue Territorial por Barrio / Localidad
-Posicionamiento Político
-Próximas Actividades en Agenda
-Ver agenda completa →
-Sin actividades próximas agendadas.
+            <div class="flex justify-end">
+              <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl pj-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition cursor-pointer">📅 Guardar en Agenda</button>
+            </div>
+          </form>
+        </div>
+      </section>
 
-Equipo, Niveles de Acceso y Referentes
-Estructura orgánica del Comando Territorial 2027 por jerarquía y permisos de acceso.
+      <!-- VISTA 2: CONTACTOS Y PADRÓN -->
+      <section id="view-contactos" class="hidden space-y-6">
+        <!-- Aviso de zona para Referente Barrial -->
+        <div id="zone-restriction-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between">
+          <span>🛡️ Modo Referente Barrial activo: estás operando exclusivamente sobre el barrio <strong id="zone-restriction-name"></strong>.</span>
+        </div>
 
-Administrador (Acceso Total) Jefatura de Campaña (Gestión y Tablero) Redes y Medios (Agenda y Mapa) Referentes Barriales (Agenda, Mapa y Contactos de su Zona) Militante (Agenda y Mapa)
-C
-Coordinación General
+        <!-- Importador Padrón (solo Administrador y Jefatura) -->
+        <div id="padron-uploader-card" class="bg-gradient-to-r from-slate-900 to-sky-950 text-white p-5 rounded-2xl shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs font-bold">BASE ELECTORAL ZÁRATE</span>
+              <span id="padron-badge" class="text-xs text-slate-300">0 registros cargados</span>
+            </div>
+            <h3 class="font-bold text-base mt-1">Cruce Inteligente con Padrón Municipal (Excel / CSV)</h3>
+            <p class="text-xs text-slate-300 mt-0.5">Subí el padrón para autocompletar DNI, domicilio, barrio y afiliación al buscar vecinos.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer transition shadow">
+              📂 Cargar Padrón (.xlsx / .csv)
+              <input type="file" id="padron-file-input" accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handlePadronUpload(event)" class="hidden">
+            </label>
+            <button type="button" onclick="clearPadron()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition cursor-pointer">Limpiar</button>
+          </div>
+        </div>
 
-@admin · Centro
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Formulario Nuevo Contacto -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-900">Registrar Contacto Territorial</h3>
+              <button type="button" onclick="lookupPadronForNew()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">🔍 Buscar en Padrón</button>
+            </div>
+            <form id="contact-form" onsubmit="saveContact(event)" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">DNI</label>
+                  <input type="text" id="c-dni" placeholder="Ej: 28456789" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono / WhatsApp</label>
+                  <input type="text" id="c-phone" placeholder="3487-..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido *</label>
+                  <input type="text" id="c-lastname" required="" placeholder="Apellido" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre *</label>
+                  <input type="text" id="c-firstname" required="" placeholder="Nombre" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Domicilio (Calle y Altura)</label>
+                <div class="flex gap-2">
+                  <input type="text" id="c-address" placeholder="Ej: Justa Lima 450" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                  <button type="button" onclick="openContactLocationPicker('new')" title="Ubicar domicilio en el mapa" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold whitespace-nowrap transition cursor-pointer">📍 Ubicar</button>
+                </div>
+                <input type="hidden" id="c-lat">
+                <input type="hidden" id="c-lng">
+                <p id="c-coords-badge" class="hidden text-[11px] font-semibold text-emerald-700 mt-1"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad / Localidad</label>
+                  <select id="c-city" onchange="updateBarriosDropdown('c-city', 'c-zone')" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="Zárate">Zárate</option>
+                    <option value="Lima">Lima</option>
+                    <option value="Escalada / Zona Islas">Escalada / Zona Islas</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Barrio</label>
+                  <select id="c-zone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-sky-500"><option value="Centro">Centro</option><option value="Villa Angus">Villa Angus</option><option value="Villa Massoni">Villa Massoni</option><option value="Villa Florida">Villa Florida</option><option value="Villa Fox">Villa Fox</option><option value="Matadero">Matadero</option><option value="Villa Smithfield - CAP">Villa Smithfield - CAP</option><option value="FONAVI">FONAVI</option><option value="ATEPAM">ATEPAM</option><option value="Obrero">Obrero</option><option value="Pitrau - Ferroviarios">Pitrau - Ferroviarios</option><option value="Zárate">Zárate</option><option value="Villa Carmencita">Villa Carmencita</option><option value="12 de Octubre">12 de Octubre</option><option value="Alte. G. Brown">Alte. G. Brown</option><option value="Capdepon">Capdepon</option><option value="25 de Mayo">25 de Mayo</option><option value="Bayer">Bayer</option><option value="Mitre">Mitre</option><option value="San Jacinto">San Jacinto</option><option value="Orsi - Las Casuarinas">Orsi - Las Casuarinas</option><option value="Burgar">Burgar</option><option value="Alberto">Alberto</option><option value="6 de Agosto">6 de Agosto</option><option value="Provincia y Municipio">Provincia y Municipio</option><option value="Villa Negri">Villa Negri</option><option value="Villa Nueva">Villa Nueva</option><option value="Pro Tierra">Pro Tierra</option><option value="Mariano Moreno">Mariano Moreno</option><option value="Agua y Energía">Agua y Energía</option><option value="María Auxiliadora">María Auxiliadora</option><option value="San Miguel">San Miguel</option><option value="La Esmeralda">La Esmeralda</option><option value="Saavedra">Saavedra</option><option value="Bosch">Bosch</option><option value="Villa Eugenia">Villa Eugenia</option><option value="Antártida Argentina">Antártida Argentina</option><option value="Solidaridad III (COVEPAM V)">Solidaridad III (COVEPAM V)</option><option value="Artesanía">Artesanía</option><option value="COVEPAM I">COVEPAM I</option><option value="San Esteban">San Esteban</option><option value="Juana María">Juana María</option><option value="Pecorena">Pecorena</option><option value="España">España</option><option value="La Ilusión">La Ilusión</option><option value="19 Casillas">19 Casillas</option><option value="COVEPAM III">COVEPAM III</option><option value="COVEPAM IV">COVEPAM IV</option><option value="El Progreso">El Progreso</option><option value="COVEPAM VII">COVEPAM VII</option><option value="Unión y Fuerza">Unión y Fuerza</option><option value="COVEPAM VI">COVEPAM VI</option><option value="Meteor">Meteor</option><option value="La Emilia">La Emilia</option><option value="Santa Lucía">Santa Lucía</option><option value="Las Violetas">Las Violetas</option><option value="La Esperanza">La Esperanza</option><option value="Los Fresnos">Los Fresnos</option><option value="16 de Mayo">16 de Mayo</option><option value="Los Ceibos">Los Ceibos</option><option value="Puerto 1">Puerto 1</option><option value="Vipermun">Vipermun</option><option value="Aldea Suiza">Aldea Suiza</option><option value="Azcarate">Azcarate</option><option value="Moisés Lintridis 1">Moisés Lintridis 1</option><option value="Moisés Lintridis 2">Moisés Lintridis 2</option><option value="Victoria">Victoria</option><option value="Visa">Visa</option><option value="La Ponderosa">La Ponderosa</option><option value="Reysol">Reysol</option><option value="San Luis - Malvicino">San Luis - Malvicino</option><option value="Los Rosales">Los Rosales</option></select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Afiliación PJ</label>
+                  <select id="c-affiliated" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="No">No afiliado</option>
+                    <option value="Sí">Afiliado PJ</option>
+                    <option value="A afiliar">Quiere afiliarse</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Posicionamiento</label>
+                  <select id="c-affinity" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="Núcleo Duro">Núcleo Duro</option>
+                    <option value="Referente">Referente</option>
+                    <option value="Militante">Militante Activo</option>
+                    <option value="Simpatizante">Simpatizante / Vota PJ</option>
+                    <option value="Indeciso">Indeciso / A conversar</option>
+                    <option value="Opositor">Opositor</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Referente / Institución</label>
+                  <input type="text" id="c-org" placeholder="Ej: Club, Comedor, Vecinal" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nivel de acceso</label>
+                  <select id="c-access-level" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-sky-500">
+                    <option value="Sin acceso">Sin acceso</option>
+                    <option value="Militante">Militante</option>
+                    <option value="Referentes Barriales">Referentes Barriales</option>
+                    <option value="Redes y Medios">Redes y Medios</option>
+                    <option value="Jefatura de Campaña">Jefatura de Campaña</option>
+                    <option value="Administrador">Administrador</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Demanda / Observaciones</label>
+                <textarea id="c-notes" rows="2" placeholder="Inquietudes del vecino, necesidades del barrio..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl pj-gradient text-white font-semibold text-sm shadow hover:opacity-95 transition cursor-pointer">💾 Guardar Contacto</button>
+            </form>
+          </div>
 
-Administrador
-Descargando index.html limpio (si la vista previa bloquea descargas, usá 'Copiar Código'). ✕
-Confirmar acción
-Cancelar Confirmar
-Editar Contacto Territorial
-🔍 Completar con Padrón ✕
-DNI 
-Teléfono 
-Apellido 
-Nombre 
-Domicilio
- 📍 Ubicar
-Ciudad / Localidad 
-Zárate
-Barrio 
-Centro
-Afiliación 
-No afiliado
-Posición 
-Núcleo Duro
-Referente / Institución 
-Nivel de acceso 
-Sin acceso
-Notas 
+          <!-- Tabla de Contactos -->
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-900">Nómina de Contactos (<span id="filtered-count">0</span>)</h3>
+                <button type="button" onclick="openQuickPadronSearchModal()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">🔍 Consultar Padrón (DNI / Apellido)</button>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input type="text" id="search-contacts" oninput="renderContacts()" placeholder="Buscar apellido, DNI, dirección..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-sky-500">
+                <select id="filter-affiliated" onchange="renderContacts()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold text-slate-700">
+                  <option value="">Afiliación: Todos</option>
+                  <option value="Sí">Afiliado PJ</option>
+                  <option value="No">No afiliado</option>
+                  <option value="A afiliar">Quiere afiliarse</option>
+                </select>
+                <select id="filter-city" onchange="onFilterCityChange()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                  <option value="">Todas las localidades</option>
+                  <option value="Zárate">Zárate</option>
+                  <option value="Lima">Lima</option>
+                  <option value="Escalada / Zona Islas">Escalada / Zona Islas</option>
+                </select>
+                <select id="filter-zone" onchange="renderContacts()" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white"><option value="">Todos los barrios</option><option value="Centro">Centro</option><option value="Villa Angus">Villa Angus</option><option value="Villa Massoni">Villa Massoni</option><option value="Villa Florida">Villa Florida</option><option value="Villa Fox">Villa Fox</option><option value="Matadero">Matadero</option><option value="Villa Smithfield - CAP">Villa Smithfield - CAP</option><option value="FONAVI">FONAVI</option><option value="ATEPAM">ATEPAM</option><option value="Obrero">Obrero</option><option value="Pitrau - Ferroviarios">Pitrau - Ferroviarios</option><option value="Zárate">Zárate</option><option value="Villa Carmencita">Villa Carmencita</option><option value="12 de Octubre">12 de Octubre</option><option value="Alte. G. Brown">Alte. G. Brown</option><option value="Capdepon">Capdepon</option><option value="25 de Mayo">25 de Mayo</option><option value="Bayer">Bayer</option><option value="Mitre">Mitre</option><option value="San Jacinto">San Jacinto</option><option value="Orsi - Las Casuarinas">Orsi - Las Casuarinas</option><option value="Burgar">Burgar</option><option value="Alberto">Alberto</option><option value="6 de Agosto">6 de Agosto</option><option value="Provincia y Municipio">Provincia y Municipio</option><option value="Villa Negri">Villa Negri</option><option value="Villa Nueva">Villa Nueva</option><option value="Pro Tierra">Pro Tierra</option><option value="Mariano Moreno">Mariano Moreno</option><option value="Agua y Energía">Agua y Energía</option><option value="María Auxiliadora">María Auxiliadora</option><option value="San Miguel">San Miguel</option><option value="La Esmeralda">La Esmeralda</option><option value="Saavedra">Saavedra</option><option value="Bosch">Bosch</option><option value="Villa Eugenia">Villa Eugenia</option><option value="Antártida Argentina">Antártida Argentina</option><option value="Solidaridad III (COVEPAM V)">Solidaridad III (COVEPAM V)</option><option value="Artesanía">Artesanía</option><option value="COVEPAM I">COVEPAM I</option><option value="San Esteban">San Esteban</option><option value="Juana María">Juana María</option><option value="Pecorena">Pecorena</option><option value="España">España</option><option value="La Ilusión">La Ilusión</option><option value="19 Casillas">19 Casillas</option><option value="COVEPAM III">COVEPAM III</option><option value="COVEPAM IV">COVEPAM IV</option><option value="El Progreso">El Progreso</option><option value="COVEPAM VII">COVEPAM VII</option><option value="Unión y Fuerza">Unión y Fuerza</option><option value="COVEPAM VI">COVEPAM VI</option><option value="Meteor">Meteor</option><option value="La Emilia">La Emilia</option><option value="Santa Lucía">Santa Lucía</option><option value="Las Violetas">Las Violetas</option><option value="La Esperanza">La Esperanza</option><option value="Los Fresnos">Los Fresnos</option><option value="16 de Mayo">16 de Mayo</option><option value="Los Ceibos">Los Ceibos</option><option value="Puerto 1">Puerto 1</option><option value="Vipermun">Vipermun</option><option value="Aldea Suiza">Aldea Suiza</option><option value="Azcarate">Azcarate</option><option value="Moisés Lintridis 1">Moisés Lintridis 1</option><option value="Moisés Lintridis 2">Moisés Lintridis 2</option><option value="Victoria">Victoria</option><option value="Visa">Visa</option><option value="La Ponderosa">La Ponderosa</option><option value="Reysol">Reysol</option><option value="San Luis - Malvicino">San Luis - Malvicino</option><option value="Los Rosales">Los Rosales</option><option value="Centro">Centro</option><option value="Sol y Paz">Sol y Paz</option><option value="Pasaje Mateo">Pasaje Mateo</option><option value="40 Viviendas">40 Viviendas</option><option value="Las Lomas">Las Lomas</option><option value="Los Pinos">Los Pinos</option><option value="La Nueva Esperanza">La Nueva Esperanza</option><option value="9 de Julio">9 de Julio</option><option value="Irene">Irene</option><option value="San Jorge">San Jorge</option><option value="Atucha">Atucha</option><option value="Granja 8">Granja 8</option><option value="Villa del Pilar">Villa del Pilar</option><option value="Unión">Unión</option><option value="Cervecero">Cervecero</option><option value="22 de Octubre">22 de Octubre</option><option value="Coop. Güemes">Coop. Güemes</option><option value="Citrus">Citrus</option><option value="Fulco">Fulco</option><option value="Mataderos">Mataderos</option><option value="8 de Septiembre">8 de Septiembre</option><option value="8 de Marzo">8 de Marzo</option><option value="San Isidro">San Isidro</option><option value="Fortín">Fortín</option><option value="Vipermun">Vipermun</option><option value="Rincón del Encuentro">Rincón del Encuentro</option><option value="Escalada">Escalada</option><option value="Zona Islas / Sector Delta">Zona Islas / Sector Delta</option></select>
+                <button type="button" id="btn-export-csv" onclick="exportContactsCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">⬇️ Excel/CSV</button>
+              </div>
+            </div>
 
-Cancelar Guardar Cambios
-✕
-🗺️ Ver Google Maps 📍 Abrir App Maps ↗
-Información Relevante
+            <div class="overflow-x-auto custom-scrollbar flex-1">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase bg-slate-50">
+                    <th class="py-2.5 px-3">Vecino / DNI</th>
+                    <th class="py-2.5 px-3">Barrio y Dirección</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                    <th class="py-2.5 px-3">Cargado por</th>
+                    <th class="py-2.5 px-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="contacts-tbody" class="divide-y divide-slate-100"><tr><td colspan="5" class="py-8 text-center text-slate-400">No hay contactos registrados en esta vista.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
 
-Niveles con Acceso
+      <!-- VISTA 3: MAPA TERRITORIAL -->
+      <section id="view-mapa" class="hidden space-y-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900">Mapa Georreferenciado de Zárate, Lima y Escalada</h3>
+              <p class="text-xs text-slate-500">Visualización territorial de vecinos geolocalizados diferenciados por color según posicionamiento.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold flex-wrap">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-purple-700 inline-block"></span> Núcleo Duro</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Referente</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Militante</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> Simpatizante</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Indeciso</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-500 inline-block"></span> Opositor</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <select id="map-filter-city" onchange="onMapCityFilterChange()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
+              <option value="">Todas las localidades</option>
+              <option value="Zárate">Zárate</option>
+              <option value="Lima">Lima</option>
+              <option value="Escalada / Zona Islas">Escalada / Zona Islas</option>
+            </select>
+            <select id="map-filter-zone" onchange="initOrRefreshMap()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold"><option value="">Todos los barrios</option><option value="Centro">Centro</option><option value="Villa Angus">Villa Angus</option><option value="Villa Massoni">Villa Massoni</option><option value="Villa Florida">Villa Florida</option><option value="Villa Fox">Villa Fox</option><option value="Matadero">Matadero</option><option value="Villa Smithfield - CAP">Villa Smithfield - CAP</option><option value="FONAVI">FONAVI</option><option value="ATEPAM">ATEPAM</option><option value="Obrero">Obrero</option><option value="Pitrau - Ferroviarios">Pitrau - Ferroviarios</option><option value="Zárate">Zárate</option><option value="Villa Carmencita">Villa Carmencita</option><option value="12 de Octubre">12 de Octubre</option><option value="Alte. G. Brown">Alte. G. Brown</option><option value="Capdepon">Capdepon</option><option value="25 de Mayo">25 de Mayo</option><option value="Bayer">Bayer</option><option value="Mitre">Mitre</option><option value="San Jacinto">San Jacinto</option><option value="Orsi - Las Casuarinas">Orsi - Las Casuarinas</option><option value="Burgar">Burgar</option><option value="Alberto">Alberto</option><option value="6 de Agosto">6 de Agosto</option><option value="Provincia y Municipio">Provincia y Municipio</option><option value="Villa Negri">Villa Negri</option><option value="Villa Nueva">Villa Nueva</option><option value="Pro Tierra">Pro Tierra</option><option value="Mariano Moreno">Mariano Moreno</option><option value="Agua y Energía">Agua y Energía</option><option value="María Auxiliadora">María Auxiliadora</option><option value="San Miguel">San Miguel</option><option value="La Esmeralda">La Esmeralda</option><option value="Saavedra">Saavedra</option><option value="Bosch">Bosch</option><option value="Villa Eugenia">Villa Eugenia</option><option value="Antártida Argentina">Antártida Argentina</option><option value="Solidaridad III (COVEPAM V)">Solidaridad III (COVEPAM V)</option><option value="Artesanía">Artesanía</option><option value="COVEPAM I">COVEPAM I</option><option value="San Esteban">San Esteban</option><option value="Juana María">Juana María</option><option value="Pecorena">Pecorena</option><option value="España">España</option><option value="La Ilusión">La Ilusión</option><option value="19 Casillas">19 Casillas</option><option value="COVEPAM III">COVEPAM III</option><option value="COVEPAM IV">COVEPAM IV</option><option value="El Progreso">El Progreso</option><option value="COVEPAM VII">COVEPAM VII</option><option value="Unión y Fuerza">Unión y Fuerza</option><option value="COVEPAM VI">COVEPAM VI</option><option value="Meteor">Meteor</option><option value="La Emilia">La Emilia</option><option value="Santa Lucía">Santa Lucía</option><option value="Las Violetas">Las Violetas</option><option value="La Esperanza">La Esperanza</option><option value="Los Fresnos">Los Fresnos</option><option value="16 de Mayo">16 de Mayo</option><option value="Los Ceibos">Los Ceibos</option><option value="Puerto 1">Puerto 1</option><option value="Vipermun">Vipermun</option><option value="Aldea Suiza">Aldea Suiza</option><option value="Azcarate">Azcarate</option><option value="Moisés Lintridis 1">Moisés Lintridis 1</option><option value="Moisés Lintridis 2">Moisés Lintridis 2</option><option value="Victoria">Victoria</option><option value="Visa">Visa</option><option value="La Ponderosa">La Ponderosa</option><option value="Reysol">Reysol</option><option value="San Luis - Malvicino">San Luis - Malvicino</option><option value="Los Rosales">Los Rosales</option><option value="Centro">Centro</option><option value="Sol y Paz">Sol y Paz</option><option value="Pasaje Mateo">Pasaje Mateo</option><option value="40 Viviendas">40 Viviendas</option><option value="Las Lomas">Las Lomas</option><option value="Los Pinos">Los Pinos</option><option value="La Nueva Esperanza">La Nueva Esperanza</option><option value="9 de Julio">9 de Julio</option><option value="Irene">Irene</option><option value="San Jorge">San Jorge</option><option value="Atucha">Atucha</option><option value="Granja 8">Granja 8</option><option value="Villa del Pilar">Villa del Pilar</option><option value="Unión">Unión</option><option value="Cervecero">Cervecero</option><option value="22 de Octubre">22 de Octubre</option><option value="Coop. Güemes">Coop. Güemes</option><option value="Citrus">Citrus</option><option value="Fulco">Fulco</option><option value="Mataderos">Mataderos</option><option value="8 de Septiembre">8 de Septiembre</option><option value="8 de Marzo">8 de Marzo</option><option value="San Isidro">San Isidro</option><option value="Fortín">Fortín</option><option value="Vipermun">Vipermun</option><option value="Rincón del Encuentro">Rincón del Encuentro</option><option value="Escalada">Escalada</option><option value="Zona Islas / Sector Delta">Zona Islas / Sector Delta</option></select>
+            <select id="map-filter-affinity" onchange="initOrRefreshMap()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold">
+              <option value="">Todos los posicionamientos</option>
+              <option value="Núcleo Duro">Núcleo Duro</option>
+              <option value="Referente">Referente</option>
+              <option value="Militante">Militante</option>
+              <option value="Simpatizante">Simpatizante</option>
+              <option value="Indeciso">Indeciso</option>
+              <option value="Opositor">Opositor</option>
+            </select>
+          </div>
+          <div id="map"></div>
+        </div>
+      </section>
 
-Cerrar
-✏️ Editar Actividad de Agenda
-✕
-Título de la Actividad * 
-Fecha * 
- 
-Hora Inicio 
- 
-Hora Fin 
- 
-Barrio / Lugar de Encuentro (opcional)
- 📍 Ubicar Mapa
-Información Relevante 
+      <!-- VISTA 4: TABLERO POLÍTICO -->
+      <section id="view-dashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Contactos Reales</span>
+              <span class="p-2 rounded-lg bg-sky-50 text-sky-600">👥</span>
+            </div>
+            <p id="kpi-total-contacts" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Vecinos relevados en territorio</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Afiliados PJ</span>
+              <span class="p-2 rounded-lg bg-blue-50 text-blue-700">✌️</span>
+            </div>
+            <p id="kpi-affiliates" class="text-3xl font-extrabold text-blue-700 mt-2">0</p>
+            <p id="kpi-affiliates-pct" class="text-xs text-slate-500 mt-1">0% del padrón relevado</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Adhesión / Indecisos</span>
+              <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600">📈</span>
+            </div>
+            <p id="kpi-supporters" class="text-3xl font-extrabold text-emerald-600 mt-2">0</p>
+            <p id="kpi-undecided" class="text-xs text-slate-500 mt-1">0 indecisos a fidelizar</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-slate-400">Base Padrón Zárate</span>
+              <span class="p-2 rounded-lg bg-amber-50 text-amber-600">🗂️</span>
+            </div>
+            <p id="kpi-padron-count" class="text-3xl font-extrabold text-amber-600 mt-2">0</p>
+            <p class="text-xs text-slate-500 mt-1">Registros indexados para cruce</p>
+          </div>
+        </div>
 
-Niveles que pueden ver esta actividad *
- Administrador  Jefatura de Campaña  Redes y Medios  Referentes Barriales  Militante
-Cancelar Guardar Cambios
-📍 Google Maps — Ubicación de la Actividad
-Visualizá el punto en Google Maps o tocá el mapa para fijar coordenadas exactas.
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4">Despliegue Territorial por Barrio / Localidad</h3>
+            <div class="h-64"><canvas id="chart-zones" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas></div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-800 mb-4">Posicionamiento Político</h3>
+            <div class="h-64"><canvas id="chart-affinity" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;" width="0"></canvas></div>
+          </div>
+        </div>
 
-✕
-Ej: Justa Lima 450, Plaza Mitre, Villa Fox...
- 🔍 Buscar en Google Maps
-🗺️ Mapa Calles 🛰️ Vista Satélite
-Tocá en el mapa para marcar la ubicación exacta.
-📋 Copiar Enlace Maps Abrir en Google Maps ↗ ✅ Confirmar Ubicación
-Coincidencias en el Padrón
-Seleccioná al vecino exacto para completar sus datos automáticamente:
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800">Próximas Actividades en Agenda</h3>
+            <button type="button" onclick="navigate('agenda')" class="text-xs font-semibold text-sky-600 hover:underline cursor-pointer">Ver agenda completa →</button>
+          </div>
+          <div id="dashboard-upcoming-events" class="grid grid-cols-1 md:grid-cols-3 gap-4"><p class="text-xs text-slate-400 col-span-3">Sin actividades próximas agendadas.</p></div>
+        </div>
+      </section>
 
-✕
-Escribí DNI exacto o Apellido (ej: García)...
- Buscar
-☁️ Sincronización Multiusuario (Firebase)
-✕
-Conectado a tu base de datos compartida en tiempo real. Todos los referentes que ingresen comparten agenda, contactos y usuarios al instante.
+      <!-- VISTA 5: EQUIPO Y NIVELES DE USUARIO -->
+      <section id="view-equipo" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900">Equipo, Niveles de Acceso y Referentes</h3>
+              <p class="text-xs text-slate-500">Estructura orgánica del Comando Territorial 2027 por jerarquía y permisos de acceso.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">Administrador (Acceso Total)</span>
+              <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Jefatura de Campaña (Gestión y Tablero)</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Redes y Medios (Agenda y Mapa)</span>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Referentes Barriales (Agenda, Mapa y Contactos de su Zona)</span>
+              <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Militante (Agenda y Mapa)</span>
+            </div>
+          </div>
+          <div id="team-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full pj-gradient text-white font-bold flex items-center justify-center flex-shrink-0">C</div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-900 truncate">Coordinación General</p>
+                <p class="text-xs text-slate-500 truncate">@admin · Centro</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">Administrador</span>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+        </div>
+      </section>
 
-URL de Firebase Realtime Database 
-🔄 Sincronizar Ahora 🔗 Guardar y Conectar
-💾 Copia de Seguridad y Restauración
-✕
-⬇️ Descargar Archivo (.json) 📋 Copiar Respaldo
-Código de Respaldo (copiar o pegar uno anterior para restaurar): 
+    </main>
+  </div>
 
-✅ Restaurar desde Texto
-📲 Descargar / Copiar App (index.html)
-✕
-Tocá el botón azul para descargar el archivo index.html listo para arrastrar a Netlify:
+  <!-- MODAL NOTIFICACIÓN / MENSAJE -->
+  <div id="toast-modal" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-3 max-w-sm hidden">
+    <span id="toast-message">Descargando index.html limpio (si la vista previa bloquea descargas, usá 'Copiar Código').</span>
+    <button type="button" onclick="closeModal('toast-modal')" class="text-slate-400 hover:text-white font-bold">✕</button>
+  </div>
 
-⬇️ Descargar index.html directo 📋 Copiar Código
+  <!-- MODAL CONFIRMACIÓN -->
+  <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 class="font-bold text-slate-900 text-base">Confirmar acción</h3>
+      <p id="confirm-modal-text" class="text-xs text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button type="button" id="confirm-modal-yes" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- MODAL EDITAR CONTACTO -->
+  <div id="edit-contact-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">Editar Contacto Territorial</h3>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="lookupPadronForEdit()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer">🔍 Completar con Padrón</button>
+          <button type="button" onclick="closeModal('edit-contact-modal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+      </div>
+      <form onsubmit="updateContact(event)" class="space-y-3">
+        <input type="hidden" id="edit-c-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">DNI</label>
+            <input type="text" id="edit-c-dni" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono</label>
+            <input type="text" id="edit-c-phone" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Apellido</label>
+            <input type="text" id="edit-c-lastname" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre</label>
+            <input type="text" id="edit-c-firstname" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Domicilio</label>
+          <div class="flex gap-2">
+            <input type="text" id="edit-c-address" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            <button type="button" onclick="openContactLocationPicker('edit')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold whitespace-nowrap cursor-pointer">📍 Ubicar</button>
+          </div>
+          <input type="hidden" id="edit-c-lat">
+          <input type="hidden" id="edit-c-lng">
+          <p id="edit-c-coords-badge" class="hidden text-[11px] font-semibold text-emerald-700 mt-1"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad / Localidad</label>
+            <select id="edit-c-city" onchange="updateBarriosDropdown('edit-c-city', 'edit-c-zone')" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="Zárate">Zárate</option>
+              <option value="Lima">Lima</option>
+              <option value="Escalada / Zona Islas">Escalada / Zona Islas</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Barrio</label>
+            <select id="edit-c-zone" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white"><option value="Centro">Centro</option><option value="Villa Angus">Villa Angus</option><option value="Villa Massoni">Villa Massoni</option><option value="Villa Florida">Villa Florida</option><option value="Villa Fox">Villa Fox</option><option value="Matadero">Matadero</option><option value="Villa Smithfield - CAP">Villa Smithfield - CAP</option><option value="FONAVI">FONAVI</option><option value="ATEPAM">ATEPAM</option><option value="Obrero">Obrero</option><option value="Pitrau - Ferroviarios">Pitrau - Ferroviarios</option><option value="Zárate">Zárate</option><option value="Villa Carmencita">Villa Carmencita</option><option value="12 de Octubre">12 de Octubre</option><option value="Alte. G. Brown">Alte. G. Brown</option><option value="Capdepon">Capdepon</option><option value="25 de Mayo">25 de Mayo</option><option value="Bayer">Bayer</option><option value="Mitre">Mitre</option><option value="San Jacinto">San Jacinto</option><option value="Orsi - Las Casuarinas">Orsi - Las Casuarinas</option><option value="Burgar">Burgar</option><option value="Alberto">Alberto</option><option value="6 de Agosto">6 de Agosto</option><option value="Provincia y Municipio">Provincia y Municipio</option><option value="Villa Negri">Villa Negri</option><option value="Villa Nueva">Villa Nueva</option><option value="Pro Tierra">Pro Tierra</option><option value="Mariano Moreno">Mariano Moreno</option><option value="Agua y Energía">Agua y Energía</option><option value="María Auxiliadora">María Auxiliadora</option><option value="San Miguel">San Miguel</option><option value="La Esmeralda">La Esmeralda</option><option value="Saavedra">Saavedra</option><option value="Bosch">Bosch</option><option value="Villa Eugenia">Villa Eugenia</option><option value="Antártida Argentina">Antártida Argentina</option><option value="Solidaridad III (COVEPAM V)">Solidaridad III (COVEPAM V)</option><option value="Artesanía">Artesanía</option><option value="COVEPAM I">COVEPAM I</option><option value="San Esteban">San Esteban</option><option value="Juana María">Juana María</option><option value="Pecorena">Pecorena</option><option value="España">España</option><option value="La Ilusión">La Ilusión</option><option value="19 Casillas">19 Casillas</option><option value="COVEPAM III">COVEPAM III</option><option value="COVEPAM IV">COVEPAM IV</option><option value="El Progreso">El Progreso</option><option value="COVEPAM VII">COVEPAM VII</option><option value="Unión y Fuerza">Unión y Fuerza</option><option value="COVEPAM VI">COVEPAM VI</option><option value="Meteor">Meteor</option><option value="La Emilia">La Emilia</option><option value="Santa Lucía">Santa Lucía</option><option value="Las Violetas">Las Violetas</option><option value="La Esperanza">La Esperanza</option><option value="Los Fresnos">Los Fresnos</option><option value="16 de Mayo">16 de Mayo</option><option value="Los Ceibos">Los Ceibos</option><option value="Puerto 1">Puerto 1</option><option value="Vipermun">Vipermun</option><option value="Aldea Suiza">Aldea Suiza</option><option value="Azcarate">Azcarate</option><option value="Moisés Lintridis 1">Moisés Lintridis 1</option><option value="Moisés Lintridis 2">Moisés Lintridis 2</option><option value="Victoria">Victoria</option><option value="Visa">Visa</option><option value="La Ponderosa">La Ponderosa</option><option value="Reysol">Reysol</option><option value="San Luis - Malvicino">San Luis - Malvicino</option><option value="Los Rosales">Los Rosales</option></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Afiliación</label>
+            <select id="edit-c-affiliated" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="No">No afiliado</option>
+              <option value="Sí">Afiliado PJ</option>
+              <option value="A afiliar">Quiere afiliarse</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Posición</label>
+            <select id="edit-c-affinity" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="Núcleo Duro">Núcleo Duro</option>
+              <option value="Referente">Referente</option>
+              <option value="Militante">Militante</option>
+              <option value="Simpatizante">Simpatizante</option>
+              <option value="Indeciso">Indeciso</option>
+              <option value="Opositor">Opositor</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Referente / Institución</label>
+            <input type="text" id="edit-c-org" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nivel de acceso</label>
+            <select id="edit-c-access-level" class="w-full px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <option value="Sin acceso">Sin acceso</option>
+              <option value="Militante">Militante</option>
+              <option value="Referentes Barriales">Referentes Barriales</option>
+              <option value="Redes y Medios">Redes y Medios</option>
+              <option value="Jefatura de Campaña">Jefatura de Campaña</option>
+              <option value="Administrador">Administrador</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notas</label>
+          <textarea id="edit-c-notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('edit-contact-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl pj-gradient text-white text-xs font-semibold cursor-pointer">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VER ACTIVIDAD AGENDA -->
+  <div id="view-event-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <span id="view-ev-datetime" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold"></span>
+        <button type="button" onclick="closeModal('view-event-modal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div>
+        <h3 id="view-ev-title" class="font-extrabold text-slate-900 text-lg"></h3>
+        <p id="view-ev-meta" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div id="view-ev-location-box" class="hidden p-3 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2">
+        <span id="view-ev-location" class="text-xs font-semibold text-sky-950"></span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="view-ev-inapp-map-btn" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-700 whitespace-nowrap cursor-pointer">🗺️ Ver Google Maps</button>
+          <a id="view-ev-maps-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-white border border-sky-300 text-sky-900 text-xs font-bold hover:bg-sky-100 whitespace-nowrap">📍 Abrir App Maps ↗</a>
+        </div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Información Relevante</p>
+        <p id="view-ev-notes" class="text-xs text-slate-700 whitespace-pre-line"></p>
+      </div>
+      <div>
+        <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Niveles con Acceso</p>
+        <p id="view-ev-roles" class="text-xs font-semibold text-slate-700"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('view-event-modal')" class="px-4 py-2 rounded-xl pj-gradient text-white text-xs font-semibold cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR ACTIVIDAD AGENDA -->
+  <div id="edit-event-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">✏️ Editar Actividad de Agenda</h3>
+        <button type="button" onclick="closeModal('edit-event-modal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="updateEvent(event)" class="space-y-3">
+        <input type="hidden" id="edit-ev-id">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Título de la Actividad *</label>
+          <input type="text" id="edit-ev-title" required="" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha *</label>
+            <input type="date" id="edit-ev-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hora Inicio</label>
+            <input type="time" id="edit-ev-time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hora Fin</label>
+            <input type="time" id="edit-ev-end-time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Barrio / Lugar de Encuentro (opcional)</label>
+          <div class="flex gap-2">
+            <input type="text" id="edit-ev-location" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+            <button type="button" onclick="openEventLocationPicker('edit')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold whitespace-nowrap cursor-pointer">📍 Ubicar Mapa</button>
+          </div>
+          <input type="hidden" id="edit-ev-lat">
+          <input type="hidden" id="edit-ev-lng">
+          <p id="edit-ev-coords-badge" class="hidden text-[11px] font-semibold text-emerald-700 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Información Relevante</label>
+          <textarea id="edit-ev-notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Niveles que pueden ver esta actividad *</label>
+          <div class="grid grid-cols-2 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" name="edit-ev-roles" value="Administrador" checked="" disabled="" class="rounded text-sky-600">
+              <span>Administrador</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" name="edit-ev-roles" value="Jefatura de Campaña" class="rounded text-sky-600">
+              <span>Jefatura de Campaña</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" name="edit-ev-roles" value="Redes y Medios" class="rounded text-sky-600">
+              <span>Redes y Medios</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" name="edit-ev-roles" value="Referentes Barriales" class="rounded text-sky-600">
+              <span>Referentes Barriales</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700">
+              <input type="checkbox" name="edit-ev-roles" value="Militante" class="rounded text-sky-600">
+              <span>Militante</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('edit-event-modal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-semibold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl pj-gradient text-white text-xs font-semibold cursor-pointer">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL GEOLOCALIZACIÓN / MAPA INTERACTIVO -->
+  <div id="geo-picker-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-2.5">
+        <div>
+          <h3 id="geo-picker-title" class="font-bold text-slate-900 text-base">📍 Google Maps — Ubicación de la Actividad</h3>
+          <p id="geo-picker-subtitle" class="text-xs text-slate-500">Visualizá el punto en Google Maps o tocá el mapa para fijar coordenadas exactas.</p>
+        </div>
+        <button type="button" onclick="closeModal('geo-picker-modal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="geo-picker-search-bar" class="flex gap-2">
+        <input type="text" id="geo-search-input" placeholder="Ej: Justa Lima 450, Plaza Mitre, Villa Fox..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-sky-500">
+        <button type="button" onclick="searchAddressOnGeoMap()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold whitespace-nowrap cursor-pointer">🔍 Buscar en Google Maps</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+        <button type="button" id="geo-tab-street" onclick="switchGeoMapLayer('street')" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer">🗺️ Mapa Calles</button>
+        <button type="button" id="geo-tab-sat" onclick="switchGeoMapLayer('sat')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">🛰️ Vista Satélite</button>
+      </div>
+
+      <div id="geo-picker-map" style="height: 340px; width: 100%; border-radius: 0.75rem; z-index: 1; border: 1px solid #cbd5e1;"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <span id="geo-selected-info" class="text-xs font-semibold text-slate-700">Tocá en el mapa para marcar la ubicación exacta.</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyGeoMapsUrl()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">📋 Copiar Enlace Maps</button>
+          <a id="geo-external-gmaps" href="https://maps.google.com/?q=-34.0981,-59.0285" target="_top" rel="noopener noreferrer" onclick="openExternalGmapsSafe(event)" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs">Abrir en Google Maps ↗</a>
+          <button type="button" id="geo-confirm-btn" onclick="confirmGeoLocation()" class="px-4 py-2 rounded-xl pj-gradient text-white text-xs font-bold cursor-pointer">✅ Confirmar Ubicación</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COINCIDENCIAS MÚLTIPLES PADRÓN -->
+  <div id="padron-matches-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 id="padron-modal-title" class="font-bold text-slate-900">Coincidencias en el Padrón</h3>
+          <p id="padron-modal-subtitle" class="text-xs text-slate-500">Seleccioná al vecino exacto para completar sus datos automáticamente:</p>
+        </div>
+        <button type="button" onclick="closeModal('padron-matches-modal')" class="text-slate-400 hover:text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="padron-quick-search-bar" class="hidden flex gap-2">
+        <input type="text" id="padron-quick-input" oninput="runQuickPadronFilter()" placeholder="Escribí DNI exacto o Apellido (ej: García)..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-sky-500">
+        <button type="button" onclick="runQuickPadronFilter()" class="px-3 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold cursor-pointer">Buscar</button>
+      </div>
+      <div id="padron-matches-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- MODAL NUBE COMPARTIDA (FIREBASE) -->
+  <div id="cloud-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">☁️ Sincronización Multiusuario (Firebase)</h3>
+        <button type="button" onclick="closeModal('cloud-modal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">Conectado a tu base de datos compartida en tiempo real. Todos los referentes que ingresen comparten agenda, contactos y usuarios al instante.</p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">URL de Firebase Realtime Database</label>
+        <input type="url" id="firebase-url-input" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono">
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="forceSyncNow()" class="px-4 py-2 rounded-xl bg-sky-100 text-sky-900 text-xs font-bold hover:bg-sky-200 cursor-pointer">🔄 Sincronizar Ahora</button>
+        <button type="button" onclick="saveCloudConfig()" class="px-4 py-2 rounded-xl pj-gradient text-white text-xs font-semibold cursor-pointer">🔗 Guardar y Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESPALDO -->
+  <div id="backup-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">💾 Copia de Seguridad y Restauración</h3>
+        <button type="button" onclick="closeModal('backup-modal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="downloadBackupJSON()" class="px-4 py-2 rounded-xl pj-gradient text-white text-xs font-semibold cursor-pointer">⬇️ Descargar Archivo (.json)</button>
+        <button type="button" onclick="copyBackupText()" class="px-4 py-2 rounded-xl bg-sky-100 text-sky-900 text-xs font-bold hover:bg-sky-200 cursor-pointer">📋 Copiar Respaldo</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">Código de Respaldo (copiar o pegar uno anterior para restaurar):</label>
+        <textarea id="backup-textarea" rows="6" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50"></textarea>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="restoreFromTextarea()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">✅ Restaurar desde Texto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÓDIGO DE LA APP -->
+  <div id="download-app-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">📲 Descargar / Copiar App (index.html)</h3>
+        <button type="button" onclick="closeModal('download-app-modal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">Tocá el botón azul para descargar el archivo <strong>index.html</strong> listo para arrastrar a Netlify:</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="downloadAppHTMLFile()" class="px-4 py-2.5 rounded-xl pj-gradient text-white text-xs font-bold shadow cursor-pointer">⬇️ Descargar index.html directo</button>
+        <button type="button" onclick="copyAppSource()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">📋 Copiar Código</button>
+      </div>
+      <textarea id="app-source-textarea" rows="6" readonly="" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-[11px] bg-slate-50"></textarea>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "proyecto_zarate_2027_v2";
+    const SESSION_KEY = "proyecto_zarate_session_v2";
+    const DEFAULT_FIREBASE_URL = "https://proyecto-zarate-2027-default-rtdb.firebaseio.com";
+
+    const QUOTES_LIST = [
+      { text: "Mejor que decir es hacer, y mejor que prometer es realizar.", author: "Juan Domingo Perón" },
+      { text: "La organización vence al tiempo.", author: "Doctrina Justicialista" },
+      { text: "Para un argentino no hay nada mejor que otro argentino.", author: "Doctrina Justicialista" },
+      { text: "Gobernar es crear trabajo.", author: "Juan Domingo Perón" },
+      { text: "Donde existe una necesidad nace un derecho.", author: "Eva Perón" },
+      { text: "Nadie se realiza en una comunidad que no se realiza.", author: "Juan Domingo Perón" },
+      { text: "La única verdad es la realidad.", author: "Doctrina Justicialista" }
+    ];
+
+    const ROLE_PERMISSIONS = {
+      "Administrador": {
+        tabs: ["agenda", "contactos", "mapa", "dashboard", "equipo"],
+        canUploadPadron: true,
+        canBackup: true,
+        canViewCode: true,
+        canManageRoles: true,
+        canDeleteAny: true,
+        canExportCSV: true,
+        onlyOwnZoneContacts: false
+      },
+      "Jefatura de Campaña": {
+        tabs: ["agenda", "contactos", "mapa", "dashboard", "equipo"],
+        canUploadPadron: true,
+        canBackup: true,
+        canViewCode: false,
+        canManageRoles: true,
+        canDeleteAny: true,
+        canExportCSV: true,
+        onlyOwnZoneContacts: false
+      },
+      "Redes y Medios": {
+        tabs: ["agenda", "mapa"],
+        canUploadPadron: false,
+        canBackup: false,
+        canViewCode: false,
+        canManageRoles: false,
+        canDeleteAny: false,
+        canExportCSV: false,
+        onlyOwnZoneContacts: false
+      },
+      "Referentes Barriales": {
+        tabs: ["agenda", "contactos", "mapa"],
+        canUploadPadron: false,
+        canBackup: false,
+        canViewCode: false,
+        canManageRoles: false,
+        canDeleteAny: false,
+        canExportCSV: false,
+        onlyOwnZoneContacts: true
+      },
+      "Militante": {
+        tabs: ["agenda", "mapa"],
+        canUploadPadron: false,
+        canBackup: false,
+        canViewCode: false,
+        canManageRoles: false,
+        canDeleteAny: false,
+        canExportCSV: false,
+        onlyOwnZoneContacts: false
+      }
+    };
+
+    const LOCALIDADES_BARRIOS = {
+      "Zárate": [
+        "Centro",
+        "Villa Angus",
+        "Villa Massoni",
+        "Villa Florida",
+        "Villa Fox",
+        "Matadero",
+        "Villa Smithfield - CAP",
+        "FONAVI",
+        "ATEPAM",
+        "Obrero",
+        "Pitrau - Ferroviarios",
+        "Zárate",
+        "Villa Carmencita",
+        "12 de Octubre",
+        "Alte. G. Brown",
+        "Capdepon",
+        "25 de Mayo",
+        "Bayer",
+        "Mitre",
+        "San Jacinto",
+        "Orsi - Las Casuarinas",
+        "Burgar",
+        "Alberto",
+        "6 de Agosto",
+        "Provincia y Municipio",
+        "Villa Negri",
+        "Villa Nueva",
+        "Pro Tierra",
+        "Mariano Moreno",
+        "Agua y Energía",
+        "María Auxiliadora",
+        "San Miguel",
+        "La Esmeralda",
+        "Saavedra",
+        "Bosch",
+        "Villa Eugenia",
+        "Antártida Argentina",
+        "Solidaridad III (COVEPAM V)",
+        "Artesanía",
+        "COVEPAM I",
+        "San Esteban",
+        "Juana María",
+        "Pecorena",
+        "España",
+        "La Ilusión",
+        "19 Casillas",
+        "COVEPAM III",
+        "COVEPAM IV",
+        "El Progreso",
+        "COVEPAM VII",
+        "Unión y Fuerza",
+        "COVEPAM VI",
+        "Meteor",
+        "La Emilia",
+        "Santa Lucía",
+        "Las Violetas",
+        "La Esperanza",
+        "Los Fresnos",
+        "16 de Mayo",
+        "Los Ceibos",
+        "Puerto 1",
+        "Vipermun",
+        "Aldea Suiza",
+        "Azcarate",
+        "Moisés Lintridis 1",
+        "Moisés Lintridis 2",
+        "Victoria",
+        "Visa",
+        "La Ponderosa",
+        "Reysol",
+        "San Luis - Malvicino",
+        "Los Rosales"
+      ],
+      "Lima": [
+        "Centro",
+        "Sol y Paz",
+        "Pasaje Mateo",
+        "40 Viviendas",
+        "Las Lomas",
+        "Los Pinos",
+        "La Nueva Esperanza",
+        "9 de Julio",
+        "Irene",
+        "San Jorge",
+        "Atucha",
+        "Granja 8",
+        "Villa del Pilar",
+        "Unión",
+        "Cervecero",
+        "22 de Octubre",
+        "Coop. Güemes",
+        "Citrus",
+        "Fulco",
+        "Mataderos",
+        "8 de Septiembre",
+        "8 de Marzo",
+        "San Isidro",
+        "Fortín",
+        "Vipermun",
+        "Rincón del Encuentro"
+      ],
+      "Escalada / Zona Islas": [
+        "Escalada",
+        "Zona Islas / Sector Delta"
+      ]
+    };
+
+    const ZONE_COORDS = {
+      "Centro": [-34.0981, -59.0285],
+      "Centro / Costanera": [-34.0981, -59.0285],
+      "Villa Angus": [-34.0882, -59.0255],
+      "Villa Massoni": [-34.0912, -59.0410],
+      "Villa Florida": [-34.1070, -59.0460],
+      "Villa Fox": [-34.1045, -59.0352],
+      "Matadero": [-34.1015, -59.0480],
+      "Villa Smithfield - CAP": [-34.0855, -59.0185],
+      "FONAVI": [-34.1105, -59.0235],
+      "ATEPAM": [-34.1030, -59.0265],
+      "Obrero": [-34.1005, -59.0390],
+      "Pitrau - Ferroviarios": [-34.1035, -59.0315],
+      "Zárate": [-34.0981, -59.0285],
+      "Villa Carmencita": [-34.0935, -59.0345],
+      "12 de Octubre": [-34.0955, -59.0425],
+      "Alte. G. Brown": [-34.0970, -59.0365],
+      "Capdepon": [-34.0995, -59.0445],
+      "25 de Mayo": [-34.1020, -59.0225],
+      "Bayer": [-34.0895, -59.0195],
+      "Mitre": [-34.0965, -59.0255],
+      "San Jacinto": [-34.0940, -59.0210],
+      "Orsi - Las Casuarinas": [-34.0925, -59.0280],
+      "Burgar": [-34.1060, -59.0285],
+      "Alberto": [-34.1085, -59.0325],
+      "6 de Agosto": [-34.1165, -59.0310],
+      "Provincia y Municipio": [-34.1095, -59.0385],
+      "Villa Negri": [-34.0885, -59.0330],
+      "Villa Nueva": [-34.1115, -59.0355],
+      "Pro Tierra": [-34.1145, -59.0410],
+      "Mariano Moreno": [-34.1050, -59.0420],
+      "Agua y Energía": [-34.0910, -59.0230],
+      "María Auxiliadora": [-34.0975, -59.0465],
+      "San Miguel": [-34.1130, -59.0275],
+      "La Esmeralda": [-34.1155, -59.0365],
+      "Saavedra": [-34.0945, -59.0385],
+      "Bosch": [-34.1120, -59.0445],
+      "Villa Eugenia": [-34.1080, -59.0415],
+      "Antártida Argentina": [-34.1140, -59.0465],
+      "Solidaridad III (COVEPAM V)": [-34.1175, -59.0435],
+      "Artesanía": [-34.1065, -59.0365],
+      "COVEPAM I": [-34.1035, -59.0475],
+      "San Esteban": [-34.1185, -59.0385],
+      "Juana María": [-34.1160, -59.0490],
+      "Pecorena": [-34.1190, -59.0455],
+      "España": [-34.1000, -59.0335],
+      "La Ilusión": [-34.1205, -59.0425],
+      "19 Casillas": [-34.1125, -59.0485],
+      "COVEPAM III": [-34.1055, -59.0495],
+      "COVEPAM IV": [-34.1075, -59.0510],
+      "El Progreso": [-34.1215, -59.0365],
+      "COVEPAM VII": [-34.1110, -59.0525],
+      "Unión y Fuerza": [-34.1195, -59.0335],
+      "COVEPAM VI": [-34.1095, -59.0535],
+      "Meteor": [-34.0920, -59.0465],
+      "La Emilia": [-34.0950, -59.0495],
+      "Santa Lucía": [-34.1170, -59.0265],
+      "Las Violetas": [-34.1220, -59.0475],
+      "La Esperanza": [-34.1180, -59.0515],
+      "Los Fresnos": [-34.1235, -59.0410],
+      "16 de Mayo": [-34.1145, -59.0235],
+      "Los Ceibos": [-34.1245, -59.0355],
+      "Puerto 1": [-34.0865, -59.0225],
+      "Vipermun": [-34.1135, -59.0395],
+      "Aldea Suiza": [-34.1255, -59.0295],
+      "Azcarate": [-34.1210, -59.0245],
+      "Moisés Lintridis 1": [-34.1150, -59.0545],
+      "Moisés Lintridis 2": [-34.1165, -59.0560],
+      "Victoria": [-34.1225, -59.0285],
+      "Visa": [-34.1240, -59.0255],
+      "La Ponderosa": [-34.1265, -59.0385],
+      "Reysol": [-34.1115, -59.0215],
+      "San Luis - Malvicino": [-34.1275, -59.0325],
+      "Los Rosales": [-34.1285, -59.0445],
+      "Lima Centro": [-34.0458, -59.1983],
+      "Sol y Paz": [-34.0445, -59.2085],
+      "Pasaje Mateo": [-34.0428, -59.2065],
+      "40 Viviendas": [-34.0432, -59.2052],
+      "Las Lomas": [-34.0436, -59.2042],
+      "Los Pinos": [-34.0450, -59.2050],
+      "La Nueva Esperanza": [-34.0442, -59.2028],
+      "9 de Julio": [-34.0448, -59.2010],
+      "Irene": [-34.0395, -59.2040],
+      "San Jorge": [-34.0385, -59.1995],
+      "Atucha": [-34.0410, -59.1995],
+      "Granja 8": [-34.0405, -59.1960],
+      "Villa del Pilar": [-34.0430, -59.1995],
+      "Unión": [-34.0432, -59.1965],
+      "Cervecero": [-34.0445, -59.1955],
+      "22 de Octubre": [-34.0445, -59.1925],
+      "Coop. Güemes": [-34.0458, -59.1932],
+      "Citrus": [-34.0462, -59.2030],
+      "Fulco": [-34.0462, -59.2008],
+      "Mataderos": [-34.0472, -59.1945],
+      "8 de Septiembre": [-34.0492, -59.2045],
+      "8 de Marzo": [-34.0492, -59.2025],
+      "San Isidro": [-34.0492, -59.2010],
+      "Fortín": [-34.0492, -59.1985],
+      "Rincón del Encuentro": [-34.0512, -59.2005],
+      "Lima": [-34.0458, -59.1983],
+      "Escalada": [-34.1650, -59.0920],
+      "Zona Islas / Sector Delta": [-34.1200, -58.9800],
+      "Escalada / Zona Islas": [-34.1650, -59.0920]
+    };
+
+    function getZoneCoords(city, zone) {
+      if (city === "Lima" && zone === "Centro") return [-34.0458, -59.1983];
+      if (city === "Lima" && zone === "Vipermun") return [-34.0498, -59.1960];
+      return ZONE_COORDS[zone] || (city === "Lima" ? [-34.0458, -59.1983] : [-34.0981, -59.0285]);
+    }
+
+    function inferCityFromZone(zone) {
+      if (!zone) return "Zárate";
+      if (zone !== "Centro" && (LOCALIDADES_BARRIOS["Lima"] || []).includes(zone)) return "Lima";
+      if ((LOCALIDADES_BARRIOS["Escalada / Zona Islas"] || []).includes(zone)) return "Escalada / Zona Islas";
+      return "Zárate";
+    }
+
+    function getLocalTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getLocalFutureISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function canViewEvent(ev) {
+      if (!currentUser || currentUser.role === "Administrador") return true;
+      if (!Array.isArray(ev.visibleTo) || !ev.visibleTo.length) return true;
+      return ev.visibleTo.includes(currentUser.role) || ev.createdBy === currentUser.name;
+    }
+
+    function setAgendaFilter(mode) {
+      agendaFilterMode = mode;
+      ["hoy", "7dias", "total"].forEach(m => {
+        const btn = document.getElementById(`agenda-filter-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-xs transition cursor-pointer"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      });
+      renderEvents();
+    }
+
+    function updateBarriosDropdown(citySelectId, zoneSelectId, includeAllOption = false) {
+      const cityEl = document.getElementById(citySelectId);
+      const zoneEl = document.getElementById(zoneSelectId);
+      if (!cityEl || !zoneEl) return;
+      const city = cityEl.value;
+      const barrios = city
+        ? (LOCALIDADES_BARRIOS[city] || [])
+        : Object.values(LOCALIDADES_BARRIOS).flat();
+      zoneEl.innerHTML = (includeAllOption ? `<option value="">Todos los barrios</option>` : "") +
+        barrios.map(b => `<option value="${b}">${b}</option>`).join("");
+    }
+
+    function updateRegBarrios() {
+      updateBarriosDropdown("reg-city", "reg-zone", false);
+    }
+
+    function onFilterCityChange() {
+      updateBarriosDropdown("filter-city", "filter-zone", true);
+      renderContacts();
+    }
+
+    function onMapCityFilterChange() {
+      updateBarriosDropdown("map-filter-city", "map-filter-zone", true);
+      initOrRefreshMap();
+    }
+
+    let appState = {
+      firebaseUrl: DEFAULT_FIREBASE_URL,
+      users: [
+        { username: "admin", pass: "2027", name: "Coordinación General", zone: "Centro", role: "Administrador" }
+      ],
+      contacts: [],
+      events: [],
+      padron: []
+    };
+
+    let currentUser = null;
+    let mapInstance = null;
+    let markersLayer = null;
+    let zonesChart = null;
+    let affinityChart = null;
+    let pendingPadronMode = "new";
+    let pendingPadronMatches = [];
+    let quoteIdx = 0;
+    let agendaFilterMode = "total";
+    let geoPickerMap = null;
+    let geoPickerMarker = null;
+    let geoPickerMode = "new";
+    let geoSelectedLat = null;
+    let geoSelectedLng = null;
+    let geoSelectedLabel = "";
+    let geoStreetLayer = null;
+    let geoSatLayer = null;
+
+    function getCurrentPermissions() {
+      const role = currentUser?.role || "Referentes Barriales";
+      return ROLE_PERMISSIONS[role] || ROLE_PERMISSIONS["Referentes Barriales"];
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-modal");
+      document.getElementById("toast-message").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+    }
+
+    function askConfirm(text, onConfirm) {
+      document.getElementById("confirm-modal-text").textContent = text;
+      const yesBtn = document.getElementById("confirm-modal-yes");
+      yesBtn.onclick = () => {
+        closeModal("confirm-modal");
+        onConfirm();
+      };
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    function rotateLoginQuote() {
+      quoteIdx = (quoteIdx + 1) % QUOTES_LIST.length;
+      const q = QUOTES_LIST[quoteIdx];
+      document.getElementById("login-quote-text").textContent = `"${q.text}"`;
+      document.getElementById("login-quote-author").textContent = `— ${q.author}`;
+      const hq = document.getElementById("header-quote");
+      if (hq) hq.textContent = `"${q.text}"`;
+    }
+
+    let initialCloudSyncDone = false;
+
+    function mergeById(localArr, remoteArr, idField = "id") {
+      const map = new Map();
+      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
+        if (item && item[idField]) map.set(item[idField], item);
+      });
+      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+        if (item && item[idField] && !map.has(item[idField])) {
+          map.set(item[idField], item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function mergeUsers(localUsers, remoteUsers) {
+      const map = new Map();
+      (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => {
+        if (u && u.username) map.set(u.username.toLowerCase(), u);
+      });
+      (Array.isArray(localUsers) ? localUsers : []).forEach(u => {
+        if (u && u.username && !map.has(u.username.toLowerCase())) {
+          map.set(u.username.toLowerCase(), u);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function initApp() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+          if (!appState.firebaseUrl) appState.firebaseUrl = DEFAULT_FIREBASE_URL;
+        } catch (e) { console.error(e); }
+      }
+
+      loadPadronFromIndexedDB();
+      quoteIdx = Math.floor(Math.random() * QUOTES_LIST.length);
+      rotateLoginQuote();
+
+      updateBarriosDropdown("reg-city", "reg-zone", false);
+      updateBarriosDropdown("c-city", "c-zone", false);
+      updateBarriosDropdown("edit-c-city", "edit-c-zone", false);
+      updateBarriosDropdown("filter-city", "filter-zone", true);
+      updateBarriosDropdown("map-filter-city", "map-filter-zone", true);
+
+      const sessionRaw = sessionStorage.getItem(SESSION_KEY);
+      if (sessionRaw) {
+        try {
+          currentUser = JSON.parse(sessionRaw);
+          enterShell();
+        } catch (e) {
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      }
+
+      syncFromCloud(true).then(() => {
+        syncPadronFromCloud(true);
+      });
+      setInterval(() => syncFromCloud(true), 12000);
+    }
+
+    function persistLocal() {
+      try {
+        const lightweightState = {
+          firebaseUrl: appState.firebaseUrl,
+          users: appState.users,
+          contacts: appState.contacts,
+          events: appState.events
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweightState));
+      } catch (e) {
+        console.warn("Almacenamiento local lleno:", e);
+      }
+    }
+
+    function openPadronDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject("No IndexedDB");
+        const req = indexedDB.open("ProyectoZaratePadronDB", 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("padronStore")) {
+            db.createObjectStore("padronStore");
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    async function savePadronToIndexedDB(records) {
+      try {
+        const db = await openPadronDB();
+        const tx = db.transaction("padronStore", "readwrite");
+        tx.objectStore("padronStore").put(records, "zarate_padron");
+      } catch (e) {
+        console.warn("No se pudo persistir padrón en IndexedDB:", e);
+      }
+    }
+
+    async function loadPadronFromIndexedDB() {
+      try {
+        const db = await openPadronDB();
+        const tx = db.transaction("padronStore", "readonly");
+        const req = tx.objectStore("padronStore").get("zarate_padron");
+        req.onsuccess = () => {
+          if (Array.isArray(req.result) && req.result.length) {
+            appState.padron = req.result;
+            refreshAllViews();
+          }
+        };
+      } catch (e) {}
+    }
+
+    async function pushPadronToCloud(records) {
+      const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      if (!url) return;
+      const badgeEl = document.getElementById("padron-badge");
+      try {
+        if (!records || !records.length) {
+          await fetch(`${url}/zarate2027_padron.json`, { method: "DELETE" });
+          return;
+        }
+        if (badgeEl) badgeEl.textContent = `☁️ Subiendo ${records.length.toLocaleString()} registros a la nube...`;
+        const CHUNK_SIZE = 5000;
+        const totalChunks = Math.ceil(records.length / CHUNK_SIZE);
+        await fetch(`${url}/zarate2027_padron.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ total: records.length, chunks: totalChunks, updatedAt: Date.now() })
+        });
+        for (let i = 0; i < totalChunks; i++) {
+          const slice = records.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          await fetch(`${url}/zarate2027_padron/part_${i}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(slice)
+          });
+          if (badgeEl) {
+            const pct = Math.round(((i + 1) / totalChunks) * 100);
+            badgeEl.textContent = `☁️ Sincronizando padrón en la nube (${pct}%)...`;
+          }
+        }
+        if (badgeEl) badgeEl.textContent = `${records.length.toLocaleString()} registros cargados (En Línea)`;
+        showToast("¡Padrón compartido en la nube! Ya está disponible en todos los dispositivos.");
+      } catch (err) {
+        console.error("Error subiendo padrón a Firebase:", err);
+        showToast("Padrón guardado en este equipo, pero hubo un error al subirlo a Firebase.");
+      }
+    }
+
+    async function syncPadronFromCloud(silent = true) {
+      const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      if (!url) return;
+      try {
+        const metaRes = await fetch(`${url}/zarate2027_padron/total.json`);
+        if (!metaRes.ok) return;
+        const remoteTotal = await metaRes.json();
+        if (!remoteTotal || typeof remoteTotal !== "number") return;
+        if (appState.padron.length === remoteTotal) return;
+
+        const chunksRes = await fetch(`${url}/zarate2027_padron/chunks.json`);
+        const totalChunks = chunksRes.ok ? await chunksRes.json() : 1;
+        const combined = [];
+        for (let i = 0; i < (totalChunks || 1); i++) {
+          const partRes = await fetch(`${url}/zarate2027_padron/part_${i}.json`);
+          if (partRes.ok) {
+            const partData = await partRes.json();
+            if (Array.isArray(partData)) combined.push(...partData);
+          }
+        }
+        if (combined.length) {
+          appState.padron = combined;
+          await savePadronToIndexedDB(combined);
+          refreshAllViews();
+          if (!silent) showToast(`Padrón descargado desde la nube (${combined.length.toLocaleString()} registros).`);
+        }
+      } catch (e) {
+        console.warn("No se pudo descargar padrón compartido:", e);
+      }
+    }
+
+    async function pushToCloud() {
+      persistLocal();
+      const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      if (!url) return;
+      try {
+        updateCloudUI("syncing");
+        // Leer estado remoto primero para no sobrescribir cargas recientes de otro dispositivo
+        if (!initialCloudSyncDone) {
+          await syncFromCloud(true);
+        }
+        const payload = {
+          users: appState.users,
+          contacts: appState.contacts,
+          events: appState.events,
+          updatedAt: Date.now()
+        };
+        const res = await fetch(`${url}/zarate2027.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        updateCloudUI(res.ok ? "online" : "error");
+      } catch (err) {
+        updateCloudUI("error");
+      }
+    }
+
+    async function syncFromCloud(silent = false) {
+      const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      if (!url) return;
+      try {
+        const res = await fetch(`${url}/zarate2027.json`);
+        if (!res.ok) { updateCloudUI("error"); return; }
+        const data = await res.json();
+        if (data) {
+          if (Array.isArray(data.users) && data.users.length) {
+            appState.users = initialCloudSyncDone ? data.users : mergeUsers(appState.users, data.users);
+          }
+          if (Array.isArray(data.contacts)) {
+            appState.contacts = initialCloudSyncDone ? data.contacts : mergeById(appState.contacts, data.contacts);
+          }
+          if (Array.isArray(data.events)) {
+            appState.events = initialCloudSyncDone ? data.events : mergeById(appState.events, data.events);
+            appState.events.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+          }
+          persistLocal();
+          if (currentUser) {
+            const refreshedUser = appState.users.find(u => u.username === currentUser.username);
+            if (refreshedUser) {
+              currentUser = refreshedUser;
+              sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+              applyRolePermissionsUI();
+            }
+            refreshAllViews();
+          }
+        }
+        initialCloudSyncDone = true;
+        updateCloudUI("online");
+        if (!silent) showToast("Sincronizado con Firebase en tiempo real.");
+      } catch (e) {
+        updateCloudUI("error");
+      }
+    }
+
+    function updateCloudUI(status) {
+      const dot = document.getElementById("cloud-dot");
+      const label = document.getElementById("cloud-label");
+      if (!dot || !label) return;
+      if (status === "online") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        label.textContent = "☁️ En Línea";
+      } else if (status === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-amber-300 animate-ping";
+        label.textContent = "☁️ Guardando...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-400";
+        label.textContent = "☁️ Modo Local";
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+      document.getElementById("register-form").classList.toggle("hidden", isLogin);
+      document.getElementById("tab-login-btn").className = isLogin
+        ? "flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer"
+        : "flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      document.getElementById("tab-register-btn").className = !isLogin
+        ? "flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition cursor-pointer"
+        : "flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer";
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById("login-user").value.trim().toLowerCase();
+      const p = document.getElementById("login-pass").value.trim();
+      const found = appState.users.find(x => x.username.toLowerCase() === u && x.pass === p);
+      const errBox = document.getElementById("login-error");
+      if (!found) {
+        errBox.textContent = "Usuario o contraseña incorrectos. Verificá tus credenciales.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      currentUser = found;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(found));
+      enterShell();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const username = document.getElementById("reg-user").value.trim().toLowerCase();
+      const zone = document.getElementById("reg-zone").value;
+      const role = document.getElementById("reg-role").value;
+      const pass = document.getElementById("reg-pass").value.trim();
+      const errBox = document.getElementById("reg-error");
+
+      if (appState.users.some(x => x.username.toLowerCase() === username)) {
+        errBox.textContent = "Ese nombre de usuario ya está registrado.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+      const newUser = { username, pass, name, zone, role };
+      appState.users.push(newUser);
+      currentUser = newUser;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
+      pushToCloud();
+      enterShell();
+    }
+
+    function enterShell() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      applyRolePermissionsUI();
+      refreshAllViews();
+      navigate("agenda");
+    }
+
+    function applyRolePermissionsUI() {
+      const perms = getCurrentPermissions();
+      document.getElementById("user-display-name").textContent = currentUser.name;
+      document.getElementById("user-display-role").textContent = `${currentUser.role || "Referentes Barriales"} · ${currentUser.zone || ""}`;
+      document.getElementById("user-avatar").textContent = currentUser.name.charAt(0).toUpperCase();
+
+      ["agenda", "contactos", "mapa", "dashboard", "equipo"].forEach(tab => {
+        const btn = document.getElementById(`nav-${tab}`);
+        if (btn) btn.classList.toggle("hidden", !perms.tabs.includes(tab));
+      });
+
+      document.getElementById("btn-backup")?.classList.toggle("hidden", !perms.canBackup);
+      document.getElementById("btn-code")?.classList.toggle("hidden", !perms.canViewCode);
+      document.getElementById("padron-uploader-card")?.classList.toggle("hidden", !perms.canUploadPadron);
+      document.getElementById("btn-export-csv")?.classList.toggle("hidden", !perms.canExportCSV);
+
+      const zoneBanner = document.getElementById("zone-restriction-banner");
+      const filterZone = document.getElementById("filter-zone");
+      const cZone = document.getElementById("c-zone");
+
+      if (perms.onlyOwnZoneContacts && currentUser?.zone) {
+        zoneBanner?.classList.remove("hidden");
+        document.getElementById("zone-restriction-name").textContent = currentUser.zone;
+        if (cZone) cZone.value = currentUser.zone;
+        if (filterZone) {
+          filterZone.value = currentUser.zone;
+          filterZone.classList.add("hidden");
+        }
+      } else {
+        zoneBanner?.classList.add("hidden");
+        if (filterZone) filterZone.classList.remove("hidden");
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("login-pass").value = "";
+    }
+
+    function navigate(view) {
+      const perms = getCurrentPermissions();
+      const target = perms.tabs.includes(view) ? view : (perms.tabs[0] || "agenda");
+      ["agenda", "contactos", "mapa", "dashboard", "equipo"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== target);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (navBtn) navBtn.classList.toggle("active", v === target);
+      });
+      if (target === "mapa") setTimeout(initOrRefreshMap, 120);
+      if (target === "dashboard") setTimeout(renderDashboard, 60);
+    }
+
+    function refreshAllViews() {
+      renderEvents();
+      renderContacts();
+      renderDashboard();
+      renderTeam();
+      const pBadge = document.getElementById("padron-badge");
+      if (pBadge) pBadge.textContent = `${appState.padron.length.toLocaleString()} registros cargados`;
+      const pKpi = document.getElementById("kpi-padron-count");
+      if (pKpi) pKpi.textContent = appState.padron.length.toLocaleString();
+    }
+
+    // PADRÓN Y CRUCE INTELIGENTE
+    function detectZoneFromAddress(address) {
+      if (!address || address.length < 4) return "";
+      const normAddr = address.toUpperCase();
+      if (normAddr.includes("VILLA FOX")) return "Villa Fox";
+      if (normAddr.includes("VILLA FLORIDA")) return "Villa Florida";
+      if (normAddr.includes("VILLA MASSONI") || normAddr.includes("VILLA MASONI")) return "Villa Massoni";
+      if (normAddr.includes("VILLA ANGUS")) return "Villa Angus";
+      if (normAddr.includes("SMITHFIELD")) return "Villa Smithfield - CAP";
+      if (normAddr.includes("FONAVI")) return "FONAVI";
+      if (normAddr.includes("ORSI")) return "Orsi - Las Casuarinas";
+      if (normAddr.includes("COVEPAM")) return "COVEPAM IV";
+      if (normAddr.includes("VILLA CARMENCITA")) return "Villa Carmencita";
+      if (normAddr.includes("VILLA EUGENIA")) return "Villa Eugenia";
+      if (normAddr.includes("LA EMILIA")) return "La Emilia";
+      if (normAddr.includes("ESPAÑA")) return "España";
+      if (normAddr.includes("PROTIERRA") || normAddr.includes("PRO TIERRA")) return "Pro Tierra";
+      if (normAddr.includes("SAN JACINTO")) return "San Jacinto";
+      if (normAddr.includes("VIPERMUN")) return "Vipermun";
+      if (normAddr.includes("CERVECERO")) return "Cervecero";
+      if (normAddr.includes("PITRAU")) return "Pitrau - Ferroviarios";
+      if (normAddr.includes("SAAVEDRA")) return "Saavedra";
+      if (normAddr.includes("VILLA NUEVA")) return "Villa Nueva";
+      if (normAddr.includes("VILLA NEGRI")) return "Villa Negri";
+      if (normAddr.includes("LIMA")) return "Centro";
+      return "";
+    }
+
+    function handlePadronUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === "undefined") {
+        showToast("La librería Excel aún está cargando. Esperá 2 segundos y reintentá.");
+        return;
+      }
+      const badgeEl = document.getElementById("padron-badge");
+      if (badgeEl) badgeEl.textContent = "⏳ Leyendo archivo Excel...";
+      showToast(`Abriendo "${file.name}"...`);
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        setTimeout(() => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const wb = XLSX.read(data, { type: "array", cellFormula: false, cellHTML: false, cellStyles: false, cellNF: false });
+            const sheetName = wb.SheetNames[0];
+            const sheet = wb.Sheets[sheetName];
+            if (!sheet || !sheet["!ref"]) {
+              showToast("La hoja de Excel está vacía.");
+              return;
+            }
+
+            const range = XLSX.utils.decode_range(sheet["!ref"]);
+            const headers = [];
+            for (let c = range.s.c; c <= range.e.c; c++) {
+              const cell = sheet[XLSX.utils.encode_cell({ r: range.s.r, c })];
+              const h = String(cell && cell.v != null ? cell.v : "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim();
+              headers.push(h);
+            }
+
+            const idxLast = headers.findIndex(h => ["apellido", "apellidos"].includes(h));
+            const idxFirst = headers.findIndex(h => ["nombre", "nombres"].includes(h));
+            const idxDni = headers.findIndex(h => ["dni", "documento", "matricula", "nro_doc"].includes(h));
+            const idxAddr = headers.findIndex(h => ["direccion", "domicilio", "calle"].includes(h));
+            const idxZone = headers.findIndex(h => ["barrio", "circuito", "localidad"].includes(h));
+            const idxAff = headers.findIndex(h => ["afiliado", "afiliacion", "pj"].includes(h));
+            const idxFull = headers.findIndex(h => ["apellido_nombre", "nombre_completo", "elector"].includes(h));
+
+            const colLast = idxLast >= 0 ? range.s.c + idxLast : (idxFull < 0 ? range.s.c : -1);
+            const colFirst = idxFirst >= 0 ? range.s.c + idxFirst : (idxFull < 0 ? range.s.c + 1 : -1);
+            const colDni = idxDni >= 0 ? range.s.c + idxDni : (idxFull < 0 ? range.s.c + 2 : -1);
+            const colAddr = idxAddr >= 0 ? range.s.c + idxAddr : (idxFull < 0 ? range.s.c + 3 : -1);
+            const colZone = idxZone >= 0 ? range.s.c + idxZone : -1;
+            const colAff = idxAff >= 0 ? range.s.c + idxAff : -1;
+            const colFull = idxFull >= 0 ? range.s.c + idxFull : -1;
+
+            const totalRows = range.e.r - range.s.r;
+            const parsed = [];
+            const CHUNK = 15000;
+            let r = range.s.r + 1;
+
+            function processChunk() {
+              const end = Math.min(r + CHUNK - 1, range.e.r);
+              for (; r <= end; r++) {
+                const cDni = colDni >= 0 ? sheet[XLSX.utils.encode_cell({ r, c: colDni })] : null;
+                const cLast = colLast >= 0 ? sheet[XLSX.utils.encode_cell({ r, c: colLast })] : null;
+                const cFirst = colFirst >= 0 ? sheet[XLSX.utils.encode_cell({ r, c: colFirst })] : null;
+                const cAddr = colAddr >= 0 ? sheet[XLSX.utils.encode_cell({ r, c: colAddr })] : null;
+
+                const dni = cDni && cDni.v != null ? String(cDni.v).replace(/\D/g, "") : "";
+                let lastname = cLast && cLast.v != null ? String(cLast.v).trim() : "";
+                let firstname = cFirst && cFirst.v != null ? String(cFirst.v).trim() : "";
+
+                if (!lastname && colFull >= 0) {
+                  const cFull = sheet[XLSX.utils.encode_cell({ r, c: colFull })];
+                  const parts = String(cFull && cFull.v != null ? cFull.v : "").split(",");
+                  lastname = (parts[0] || "").trim();
+                  firstname = (parts[1] || "").trim();
+                }
+
+                if (!dni && !lastname) continue;
+
+                const address = cAddr && cAddr.v != null ? String(cAddr.v).trim() : "";
+                const cZone = colZone >= 0 ? sheet[XLSX.utils.encode_cell({ r, c: colZone })] : null;
+                const explicitZone = cZone && cZone.v != null ? String(cZone.v).trim() : "";
+                const zone = explicitZone || detectZoneFromAddress(address) || "Centro";
+
+                const cAff = colAff >= 0 ? sheet[XLSX.utils.encode_cell({ r, c: colAff })] : null;
+                const affRaw = cAff && cAff.v != null ? String(cAff.v).toLowerCase().trim() : "";
+                const affiliated = (affRaw === "si" || affRaw === "sí" || affRaw === "1" || affRaw === "afiliado") ? "Sí" : "No";
+
+                parsed.push({ dni, lastname, firstname, address, zone, affiliated });
+              }
+
+              if (badgeEl) {
+                badgeEl.textContent = `⏳ Procesando ${parsed.length.toLocaleString()} de ${totalRows.toLocaleString()}...`;
+              }
+
+              if (r <= range.e.r) {
+                setTimeout(processChunk, 15);
+              } else {
+                appState.padron = parsed;
+                savePadronToIndexedDB(appState.padron);
+                refreshAllViews();
+                e.target.value = "";
+                showToast(`¡Padrón cargado (${appState.padron.length.toLocaleString()} electores)! Subiendo copia compartida a la nube...`);
+                pushPadronToCloud(appState.padron);
+              }
+            }
+
+            processChunk();
+          } catch (err) {
+            console.error(err);
+            if (badgeEl) badgeEl.textContent = "Error al leer archivo";
+            showToast("No se pudo procesar el Excel: " + (err?.message || "verificá el formato"));
+          }
+        }, 50);
+      };
+      reader.onerror = function() {
+        showToast("Error de lectura del archivo en el navegador.");
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearPadron() {
+      askConfirm("¿Vaciar la base del padrón cargada (local y en la nube)?", () => {
+        appState.padron = [];
+        savePadronToIndexedDB([]);
+        pushPadronToCloud([]);
+        refreshAllViews();
+        showToast("Base del padrón limpiada.");
+      });
+    }
+
+    function normalizeText(str) {
+      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    }
+
+    function lookupPadron(mode) {
+      if (!appState.padron.length) {
+        showToast("Todavía no hay un archivo de Padrón cargado en este equipo.");
+        return;
+      }
+      pendingPadronMode = mode;
+      const prefix = mode === "edit" ? "edit-c-" : "c-";
+      const dniInput = document.getElementById(`${prefix}dni`).value.replace(/\D/g, "");
+      const lastInput = normalizeText(document.getElementById(`${prefix}lastname`).value);
+      const firstInput = normalizeText(document.getElementById(`${prefix}firstname`).value);
+
+      let matches = [];
+      if (dniInput) {
+        matches = appState.padron.filter(p => p.dni === dniInput || p.dni.includes(dniInput));
+      } else if (lastInput || firstInput) {
+        matches = appState.padron.filter(p => {
+          const okLast = !lastInput || normalizeText(p.lastname).includes(lastInput);
+          const okFirst = !firstInput || normalizeText(p.firstname).includes(firstInput);
+          return okLast && okFirst;
+        });
+      } else {
+        openQuickPadronSearchModal(mode);
+        return;
+      }
+
+      if (!matches.length) {
+        showToast("Sin coincidencias en el padrón cargado.");
+        return;
+      }
+      if (matches.length === 1) {
+        applyPadronRecord(matches[0]);
+        showToast("Datos completados desde el padrón.");
+        return;
+      }
+
+      renderPadronMatchesList(matches, `Se encontraron ${matches.length} personas con ese apellido/dato`);
+    }
+
+    function openQuickPadronSearchModal(mode = "new") {
+      if (!appState.padron.length) {
+        showToast("Todavía no hay un archivo de Padrón cargado en este equipo.");
+        return;
+      }
+      pendingPadronMode = mode;
+      document.getElementById("padron-modal-title").textContent = "🔍 Buscar en Padrón por DNI o Apellido";
+      document.getElementById("padron-modal-subtitle").textContent = "Si hay varios vecinos con el mismo apellido, elegí el correcto de la lista:";
+      document.getElementById("padron-quick-search-bar").classList.remove("hidden");
+      document.getElementById("padron-quick-input").value = "";
+      document.getElementById("padron-matches-list").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Ingresá un número de DNI o un apellido para listar coincidencias...</p>`;
+      document.getElementById("padron-matches-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("padron-quick-input").focus(), 80);
+    }
+
+    function runQuickPadronFilter() {
+      const raw = document.getElementById("padron-quick-input").value.trim();
+      const digits = raw.replace(/\D/g, "");
+      const text = normalizeText(raw);
+      if (!raw) {
+        document.getElementById("padron-matches-list").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">Ingresá un número de DNI o un apellido para listar coincidencias...</p>`;
+        return;
+      }
+      const matches = digits.length >= 3
+        ? appState.padron.filter(p => p.dni.includes(digits))
+        : appState.padron.filter(p => normalizeText(`${p.lastname} ${p.firstname}`).includes(text));
+
+      if (!matches.length) {
+        document.getElementById("padron-matches-list").innerHTML = `<p class="py-6 text-center text-xs text-slate-400">No se encontraron registros para "${raw}".</p>`;
+        return;
+      }
+      renderPadronMatchesList(matches, `${matches.length} coincidencia(s) encontrada(s)`, true);
+    }
+
+    function renderPadronMatchesList(matches, titleText, keepSearchBar = false) {
+      document.getElementById("padron-modal-title").textContent = titleText || "Coincidencias en el Padrón";
+      document.getElementById("padron-modal-subtitle").textContent = "Seleccioná al vecino exacto para volcar sus datos al formulario:";
+      document.getElementById("padron-quick-search-bar").classList.toggle("hidden", !keepSearchBar);
+      pendingPadronMatches = matches.slice(0, 80);
+      document.getElementById("padron-matches-list").innerHTML = pendingPadronMatches.map((m, idx) => `
+        <div class="py-3 px-2 flex items-center justify-between gap-3 hover:bg-slate-50">
+          <div>
+            <p class="font-bold text-slate-900 text-sm">${m.lastname}, ${m.firstname} <span class="text-xs font-mono text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">DNI ${m.dni || "S/D"}</span></p>
+            <p class="text-xs text-slate-500">${m.address || "Sin domicilio"} · ${m.zone} · Afiliado PJ: <strong>${m.affiliated}</strong></p>
+          </div>
+          <button type="button" onclick="selectPadronMatch(${idx})" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 cursor-pointer whitespace-nowrap">Seleccionar</button>
+        </div>
+      `).join("");
+      document.getElementById("padron-matches-modal").classList.remove("hidden");
+    }
+
+    function lookupPadronForNew() { lookupPadron("new"); }
+    function lookupPadronForEdit() { lookupPadron("edit"); }
+
+    function selectPadronMatch(idx) {
+      const rec = pendingPadronMatches[idx];
+      if (rec) applyPadronRecord(rec);
+      closeModal("padron-matches-modal");
+    }
+
+    function applyPadronRecord(rec) {
+      const prefix = pendingPadronMode === "edit" ? "edit-c-" : "c-";
+      if (rec.dni) document.getElementById(`${prefix}dni`).value = rec.dni;
+      if (rec.lastname) document.getElementById(`${prefix}lastname`).value = rec.lastname;
+      if (rec.firstname) document.getElementById(`${prefix}firstname`).value = rec.firstname;
+      if (rec.address) document.getElementById(`${prefix}address`).value = rec.address;
+      if (rec.affiliated) document.getElementById(`${prefix}affiliated`).value = rec.affiliated;
+      const zoneSel = document.getElementById(`${prefix}zone`);
+      const citySel = document.getElementById(`${prefix}city`);
+      const allBarrios = Object.entries(LOCALIDADES_BARRIOS);
+      for (const [cityName, barrios] of allBarrios) {
+        const matchB = barrios.find(b => normalizeText(b).includes(normalizeText(rec.zone)));
+        if (matchB && citySel) {
+          citySel.value = cityName;
+          updateBarriosDropdown(`${prefix}city`, `${prefix}zone`, false);
+          zoneSel.value = matchB;
+          break;
+        }
+      }
+    }
+
+    // CONTACTOS CRUD
+    async function geocodeContactAddress(address, city, zone) {
+      if (!address) return null;
+      try {
+        const locQuery = city === "Lima" ? "Lima, Zárate, Buenos Aires, Argentina" : "Zárate, Buenos Aires, Argentina";
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address + ", " + locQuery)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.length) {
+          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function saveContact(e) {
+      e.preventDefault();
+      const address = document.getElementById("c-address").value.trim();
+      const city = document.getElementById("c-city").value;
+      const zone = document.getElementById("c-zone").value;
+      let lat = document.getElementById("c-lat").value ? parseFloat(document.getElementById("c-lat").value) : null;
+      let lng = document.getElementById("c-lng").value ? parseFloat(document.getElementById("c-lng").value) : null;
+
+      if ((lat === null || lng === null) && address) {
+        const geo = await geocodeContactAddress(address, city, zone);
+        if (geo) {
+          lat = geo.lat;
+          lng = geo.lng;
+        }
+      }
+
+      const contact = {
+        id: "c_" + Date.now(),
+        dni: document.getElementById("c-dni").value.trim(),
+        phone: document.getElementById("c-phone").value.trim(),
+        lastname: document.getElementById("c-lastname").value.trim(),
+        firstname: document.getElementById("c-firstname").value.trim(),
+        address,
+        city,
+        zone,
+        lat,
+        lng,
+        affiliated: document.getElementById("c-affiliated").value,
+        affinity: document.getElementById("c-affinity").value,
+        org: document.getElementById("c-org").value.trim(),
+        accessLevel: document.getElementById("c-access-level").value || "Sin acceso",
+        notes: document.getElementById("c-notes").value.trim(),
+        createdBy: currentUser ? currentUser.name : "Sistema",
+        createdAt: new Date().toLocaleDateString("es-AR")
+      };
+      appState.contacts.unshift(contact);
+      e.target.reset();
+      document.getElementById("c-lat").value = "";
+      document.getElementById("c-lng").value = "";
+      document.getElementById("c-coords-badge").classList.add("hidden");
+      updateBarriosDropdown("c-city", "c-zone", false);
+      if (getCurrentPermissions().onlyOwnZoneContacts && currentUser?.zone) {
+        const userCity = inferCityFromZone(currentUser.zone);
+        document.getElementById("c-city").value = userCity;
+        updateBarriosDropdown("c-city", "c-zone", false);
+        document.getElementById("c-zone").value = currentUser.zone;
+      }
+      pushToCloud();
+      refreshAllViews();
+      showToast(lat && lng ? "Contacto guardado y geolocalizado en el mapa." : "Contacto guardado y sincronizado.");
+    }
+
+    function renderContacts() {
+      const perms = getCurrentPermissions();
+      const q = normalizeText(document.getElementById("search-contacts")?.value || "");
+      const filterAff = document.getElementById("filter-affiliated")?.value || "";
+      const filterCity = perms.onlyOwnZoneContacts ? "" : (document.getElementById("filter-city")?.value || "");
+      const z = perms.onlyOwnZoneContacts ? (currentUser?.zone || "") : (document.getElementById("filter-zone")?.value || "");
+
+      const filtered = appState.contacts.filter(c => {
+        const cCity = c.city || inferCityFromZone(c.zone);
+        const matchAff = !filterAff || (c.affiliated || "No") === filterAff;
+        const matchCity = !filterCity || cCity === filterCity;
+        const matchZone = !z || c.zone === z;
+        const blob = normalizeText(`${c.lastname} ${c.firstname} ${c.dni} ${c.address} ${c.org} ${cCity} ${c.zone}`);
+        return matchAff && matchCity && matchZone && (!q || blob.includes(q));
+      });
+
+      document.getElementById("filtered-count").textContent = filtered.length;
+      const tbody = document.getElementById("contacts-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">No hay contactos registrados en esta vista.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(c => {
+        const badgeColor = c.affinity === "Núcleo Duro" ? "bg-purple-100 text-purple-800"
+          : c.affinity === "Referente" ? "bg-indigo-100 text-indigo-800"
+          : c.affinity === "Militante" ? "bg-blue-100 text-blue-800"
+          : c.affinity === "Simpatizante" ? "bg-emerald-100 text-emerald-800"
+          : c.affinity === "Indeciso" ? "bg-amber-100 text-amber-800"
+          : "bg-slate-100 text-slate-700";
+        const canDelete = perms.canDeleteAny || c.createdBy === currentUser?.name;
+        const cCity = c.city || inferCityFromZone(c.zone);
+        const hasGeo = typeof c.lat === "number" && typeof c.lng === "number";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3">
+              <p class="font-bold text-slate-900">${c.lastname}, ${c.firstname}</p>
+              <p class="text-slate-500">DNI: ${c.dni || "-"} · Tel: ${c.phone || "-"}</p>
+            </td>
+            <td class="py-3 px-3">
+              <p class="font-medium text-slate-800">${cCity} · ${c.zone}</p>
+              <p class="text-slate-500 flex items-center gap-1.5">
+                <span>${c.address || "Sin domicilio"}</span>
+                ${(c.address || hasGeo) ? `<button type="button" onclick="openContactOnMap('${c.id}')" title="Ver en mapa" class="text-sky-700 hover:underline font-semibold cursor-pointer">${hasGeo ? "📍 Geolocalizado" : "🗺️ Ubicar"}</button>` : ""}
+              </p>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-full font-semibold ${badgeColor}">${c.affinity}</span>
+              <p class="text-slate-500 mt-1">Afiliado PJ: <strong>${c.affiliated}</strong></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Acceso: <strong class="${(c.accessLevel && c.accessLevel !== 'Sin acceso') ? 'text-sky-700' : 'text-slate-400'}">${c.accessLevel || 'Sin acceso'}</strong></p>
+            </td>
+            <td class="py-3 px-3 text-slate-500">
+              <p>${c.createdBy || "-"}</p>
+              <p>${c.createdAt || ""}</p>
+            </td>
+            <td class="py-3 px-3 text-right space-x-1">
+              <button type="button" onclick="openEditContact('${c.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-700 font-semibold cursor-pointer">Editar</button>
+              ${canDelete ? `<button type="button" onclick="deleteContact('${c.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-semibold cursor-pointer">✕</button>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openEditContact(id) {
+      const c = appState.contacts.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById("edit-c-id").value = c.id;
+      document.getElementById("edit-c-dni").value = c.dni || "";
+      document.getElementById("edit-c-phone").value = c.phone || "";
+      document.getElementById("edit-c-lastname").value = c.lastname || "";
+      document.getElementById("edit-c-firstname").value = c.firstname || "";
+      document.getElementById("edit-c-address").value = c.address || "";
+      const cCity = c.city || inferCityFromZone(c.zone);
+      document.getElementById("edit-c-city").value = cCity;
+      updateBarriosDropdown("edit-c-city", "edit-c-zone", false);
+      document.getElementById("edit-c-zone").value = c.zone || (LOCALIDADES_BARRIOS[cCity]?.[0] || "Centro / Costanera");
+      document.getElementById("edit-c-lat").value = c.lat ?? "";
+      document.getElementById("edit-c-lng").value = c.lng ?? "";
+      const badge = document.getElementById("edit-c-coords-badge");
+      if (typeof c.lat === "number" && typeof c.lng === "number") {
+        badge.textContent = `📌 Punto geolocalizado: ${c.lat.toFixed(5)}, ${c.lng.toFixed(5)}`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      document.getElementById("edit-c-affiliated").value = c.affiliated || "No";
+      document.getElementById("edit-c-affinity").value = c.affinity || "Simpatizante";
+      document.getElementById("edit-c-org").value = c.org || "";
+      document.getElementById("edit-c-access-level").value = c.accessLevel || "Sin acceso";
+      document.getElementById("edit-c-notes").value = c.notes || "";
+      document.getElementById("edit-contact-modal").classList.remove("hidden");
+    }
+
+    async function updateContact(e) {
+      e.preventDefault();
+      const id = document.getElementById("edit-c-id").value;
+      const idx = appState.contacts.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const address = document.getElementById("edit-c-address").value.trim();
+      const city = document.getElementById("edit-c-city").value;
+      const zone = document.getElementById("edit-c-zone").value;
+      let lat = document.getElementById("edit-c-lat").value ? parseFloat(document.getElementById("edit-c-lat").value) : null;
+      let lng = document.getElementById("edit-c-lng").value ? parseFloat(document.getElementById("edit-c-lng").value) : null;
+
+      if ((lat === null || lng === null) && address) {
+        const geo = await geocodeContactAddress(address, city, zone);
+        if (geo) {
+          lat = geo.lat;
+          lng = geo.lng;
+        }
+      }
+
+      appState.contacts[idx] = {
+        ...appState.contacts[idx],
+        dni: document.getElementById("edit-c-dni").value.trim(),
+        phone: document.getElementById("edit-c-phone").value.trim(),
+        lastname: document.getElementById("edit-c-lastname").value.trim(),
+        firstname: document.getElementById("edit-c-firstname").value.trim(),
+        address,
+        city,
+        zone,
+        lat,
+        lng,
+        affiliated: document.getElementById("edit-c-affiliated").value,
+        affinity: document.getElementById("edit-c-affinity").value,
+        org: document.getElementById("edit-c-org").value.trim(),
+        accessLevel: document.getElementById("edit-c-access-level").value || "Sin acceso",
+        notes: document.getElementById("edit-c-notes").value.trim()
+      };
+      closeModal("edit-contact-modal");
+      pushToCloud();
+      refreshAllViews();
+      showToast("Contacto actualizado.");
+    }
+
+    function deleteContact(id) {
+      askConfirm("¿Eliminar este contacto de la base compartida?", () => {
+        appState.contacts = appState.contacts.filter(x => x.id !== id);
+        pushToCloud();
+        refreshAllViews();
+        showToast("Contacto eliminado.");
+      });
+    }
+
+    function exportContactsCSV() {
+      if (!appState.contacts.length) {
+        showToast("No hay contactos para exportar.");
+        return;
+      }
+      const headers = ["DNI", "Apellido", "Nombre", "Telefono", "Domicilio", "Barrio", "Afiliado_PJ", "Posicionamiento", "Institucion", "Nivel_Acceso", "Notas", "Cargado_Por"];
+      const rows = appState.contacts.map(c => [c.dni, c.lastname, c.firstname, c.phone, c.address, c.zone, c.affiliated, c.affinity, c.org, c.accessLevel || "Sin acceso", c.notes, c.createdBy].map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Contactos_Proyecto_Zarate_2027.csv";
+      a.click();
+    }
+
+    // AGENDA CRUD
+    function saveEvent(e) {
+      e.preventDefault();
+      const checkedRoles = Array.from(document.querySelectorAll('input[name="ev-roles"]:checked')).map(cb => cb.value);
+      if (!checkedRoles.includes("Administrador")) checkedRoles.unshift("Administrador");
+      if (currentUser?.role && !checkedRoles.includes(currentUser.role)) {
+        checkedRoles.push(currentUser.role);
+      }
+
+      const ev = {
+        id: "ev_" + Date.now(),
+        title: document.getElementById("ev-title").value.trim(),
+        date: document.getElementById("ev-date").value,
+        time: document.getElementById("ev-time").value,
+        endTime: document.getElementById("ev-end-time").value || "",
+        location: document.getElementById("ev-location").value.trim(),
+        lat: document.getElementById("ev-lat").value ? parseFloat(document.getElementById("ev-lat").value) : null,
+        lng: document.getElementById("ev-lng").value ? parseFloat(document.getElementById("ev-lng").value) : null,
+        notes: document.getElementById("ev-notes").value.trim(),
+        visibleTo: checkedRoles,
+        createdBy: currentUser ? currentUser.name : "Sistema"
+      };
+      appState.events.push(ev);
+      appState.events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      e.target.reset();
+      document.getElementById("ev-lat").value = "";
+      document.getElementById("ev-lng").value = "";
+      document.getElementById("ev-coords-badge").classList.add("hidden");
+      document.querySelectorAll('input[name="ev-roles"]').forEach(cb => cb.checked = true);
+      pushToCloud();
+      refreshAllViews();
+      showToast("Actividad agregada a la agenda.");
+    }
+
+    function deleteEvent(id) {
+      askConfirm("¿Eliminar esta actividad de la agenda?", () => {
+        appState.events = appState.events.filter(x => x.id !== id);
+        pushToCloud();
+        refreshAllViews();
+        showToast("Actividad eliminada.");
+      });
+    }
+
+    function formatEventTimeRange(ev) {
+      if (ev.time && ev.endTime) return `${ev.time} a ${ev.endTime} hs`;
+      if (ev.time) return `${ev.time} hs`;
+      return "Todo el día";
+    }
+
+    function openViewEvent(id) {
+      const ev = appState.events.find(x => x.id === id);
+      if (!ev) return;
+      document.getElementById("view-ev-datetime").textContent = `${ev.date} · ${formatEventTimeRange(ev)}`;
+      document.getElementById("view-ev-title").textContent = ev.title;
+      document.getElementById("view-ev-meta").textContent = `Cargado por: ${ev.createdBy || "Sistema"}`;
+
+      const locBox = document.getElementById("view-ev-location-box");
+      if (ev.location || (ev.lat && ev.lng)) {
+        locBox.classList.remove("hidden");
+        document.getElementById("view-ev-location").textContent = `📍 ${ev.location || `${ev.lat.toFixed(5)}, ${ev.lng.toFixed(5)}`}`;
+        const gmapsQuery = (ev.lat && ev.lng)
+          ? `${ev.lat},${ev.lng}`
+          : encodeURIComponent((ev.location || "Zárate") + ", Zárate, Buenos Aires");
+        document.getElementById("view-ev-maps-link").href = `https://www.google.com/maps/search/?api=1&query=${gmapsQuery}`;
+        document.getElementById("view-ev-inapp-map-btn").onclick = () => {
+          closeModal("view-event-modal");
+          openEventLocationViewer(ev);
+        };
+      } else {
+        locBox.classList.add("hidden");
+      }
+
+      document.getElementById("view-ev-notes").textContent = ev.notes || "Sin observaciones adicionales.";
+      document.getElementById("view-ev-roles").textContent = Array.isArray(ev.visibleTo) && ev.visibleTo.length
+        ? ev.visibleTo.join(" · ")
+        : "Todos los niveles";
+      document.getElementById("view-event-modal").classList.remove("hidden");
+    }
+
+    function openEditEvent(id) {
+      const ev = appState.events.find(x => x.id === id);
+      if (!ev) return;
+      document.getElementById("edit-ev-id").value = ev.id;
+      document.getElementById("edit-ev-title").value = ev.title || "";
+      document.getElementById("edit-ev-date").value = ev.date || "";
+      document.getElementById("edit-ev-time").value = ev.time || "";
+      document.getElementById("edit-ev-end-time").value = ev.endTime || "";
+      document.getElementById("edit-ev-location").value = ev.location || "";
+      document.getElementById("edit-ev-lat").value = ev.lat || "";
+      document.getElementById("edit-ev-lng").value = ev.lng || "";
+      const editBadge = document.getElementById("edit-ev-coords-badge");
+      if (ev.lat && ev.lng) {
+        editBadge.textContent = `📌 Punto fijado: ${ev.lat.toFixed(5)}, ${ev.lng.toFixed(5)}`;
+        editBadge.classList.remove("hidden");
+      } else {
+        editBadge.classList.add("hidden");
+      }
+      document.getElementById("edit-ev-notes").value = ev.notes || "";
+
+      const allowed = Array.isArray(ev.visibleTo) && ev.visibleTo.length
+        ? ev.visibleTo
+        : ["Administrador", "Jefatura de Campaña", "Redes y Medios", "Referentes Barriales", "Militante"];
+
+      document.querySelectorAll('input[name="edit-ev-roles"]').forEach(cb => {
+        cb.checked = cb.value === "Administrador" || allowed.includes(cb.value);
+      });
+      document.getElementById("edit-event-modal").classList.remove("hidden");
+    }
+
+    function updateEvent(e) {
+      e.preventDefault();
+      const id = document.getElementById("edit-ev-id").value;
+      const idx = appState.events.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const checkedRoles = Array.from(document.querySelectorAll('input[name="edit-ev-roles"]:checked')).map(cb => cb.value);
+      if (!checkedRoles.includes("Administrador")) checkedRoles.unshift("Administrador");
+      if (currentUser?.role && !checkedRoles.includes(currentUser.role)) {
+        checkedRoles.push(currentUser.role);
+      }
+
+      appState.events[idx] = {
+        ...appState.events[idx],
+        title: document.getElementById("edit-ev-title").value.trim(),
+        date: document.getElementById("edit-ev-date").value,
+        time: document.getElementById("edit-ev-time").value,
+        endTime: document.getElementById("edit-ev-end-time").value || "",
+        location: document.getElementById("edit-ev-location").value.trim(),
+        lat: document.getElementById("edit-ev-lat").value ? parseFloat(document.getElementById("edit-ev-lat").value) : null,
+        lng: document.getElementById("edit-ev-lng").value ? parseFloat(document.getElementById("edit-ev-lng").value) : null,
+        notes: document.getElementById("edit-ev-notes").value.trim(),
+        visibleTo: checkedRoles
+      };
+      appState.events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+      closeModal("edit-event-modal");
+      pushToCloud();
+      refreshAllViews();
+      showToast("Actividad actualizada.");
+    }
+
+    function openEventLocationPicker(mode) {
+      geoPickerMode = mode;
+      const prefix = mode === "edit" ? "edit-ev-" : "ev-";
+      const currentLoc = document.getElementById(`${prefix}location`).value.trim();
+      const existingLat = parseFloat(document.getElementById(`${prefix}lat`).value);
+      const existingLng = parseFloat(document.getElementById(`${prefix}lng`).value);
+
+      document.getElementById("geo-picker-title").textContent = "📍 Mapa de Ubicación — Zárate y Lima";
+      document.getElementById("geo-picker-subtitle").textContent = "Buscá una dirección o tocá directamente sobre el mapa para marcar el punto.";
+      document.getElementById("geo-picker-search-bar").classList.remove("hidden");
+      document.getElementById("geo-confirm-btn").classList.remove("hidden");
+      document.getElementById("geo-search-input").value = currentLoc;
+      document.getElementById("geo-picker-modal").classList.remove("hidden");
+
+      const initLat = !isNaN(existingLat) ? existingLat : -34.0981;
+      const initLng = !isNaN(existingLng) ? existingLng : -59.0285;
+      setupGeoPickerMap(initLat, initLng, !isNaN(existingLat), currentLoc, true);
+    }
+
+    function openContactLocationPicker(mode) {
+      geoPickerMode = mode === "edit" ? "contact-edit" : "contact-new";
+      const prefix = mode === "edit" ? "edit-c-" : "c-";
+      const currentAddr = document.getElementById(`${prefix}address`).value.trim();
+      const city = document.getElementById(`${prefix}city`).value;
+      const zone = document.getElementById(`${prefix}zone`).value;
+      const existingLat = parseFloat(document.getElementById(`${prefix}lat`).value);
+      const existingLng = parseFloat(document.getElementById(`${prefix}lng`).value);
+      const fallback = getZoneCoords(city, zone);
+
+      document.getElementById("geo-picker-title").textContent = `📍 Geolocalizar Domicilio (${city} · ${zone})`;
+      document.getElementById("geo-picker-subtitle").textContent = "Buscá la calle y altura o tocá directamente sobre el mapa para marcar la vivienda.";
+      document.getElementById("geo-picker-search-bar").classList.remove("hidden");
+      document.getElementById("geo-confirm-btn").classList.remove("hidden");
+      document.getElementById("geo-search-input").value = currentAddr;
+      document.getElementById("geo-picker-modal").classList.remove("hidden");
+
+      const initLat = !isNaN(existingLat) ? existingLat : fallback[0];
+      const initLng = !isNaN(existingLng) ? existingLng : fallback[1];
+      setupGeoPickerMap(initLat, initLng, !isNaN(existingLat), currentAddr, true);
+    }
+
+    function openContactOnMap(id) {
+      const c = appState.contacts.find(x => x.id === id);
+      if (!c) return;
+      const cCity = c.city || inferCityFromZone(c.zone);
+      geoPickerMode = "view";
+      document.getElementById("geo-picker-title").textContent = `📍 ${c.lastname}, ${c.firstname} (${c.affinity})`;
+      document.getElementById("geo-picker-subtitle").textContent = `${cCity} · ${c.zone}${c.address ? " — " + c.address : ""}`;
+      document.getElementById("geo-picker-search-bar").classList.add("hidden");
+      document.getElementById("geo-confirm-btn").classList.add("hidden");
+      document.getElementById("geo-picker-modal").classList.remove("hidden");
+
+      const hasCoords = typeof c.lat === "number" && typeof c.lng === "number";
+      const fallback = getZoneCoords(cCity, c.zone);
+      const lat = hasCoords ? c.lat : fallback[0];
+      const lng = hasCoords ? c.lng : fallback[1];
+      setupGeoPickerMap(lat, lng, hasCoords, c.address || c.zone, false);
+      if (!hasCoords && c.address) {
+        geocodeAddressQuietly(`${c.address}, ${cCity}`);
+      }
+    }
+
+    function switchGeoMapLayer(mode) {
+      if (!geoPickerMap || !geoStreetLayer || !geoSatLayer) return;
+      const isStreet = mode === "street";
+      if (isStreet) {
+        if (geoPickerMap.hasLayer(geoSatLayer)) geoPickerMap.removeLayer(geoSatLayer);
+        if (!geoPickerMap.hasLayer(geoStreetLayer)) geoStreetLayer.addTo(geoPickerMap);
+      } else {
+        if (geoPickerMap.hasLayer(geoStreetLayer)) geoPickerMap.removeLayer(geoStreetLayer);
+        if (!geoPickerMap.hasLayer(geoSatLayer)) geoSatLayer.addTo(geoPickerMap);
+      }
+      document.getElementById("geo-tab-street").className = isStreet
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer"
+        : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer";
+      document.getElementById("geo-tab-sat").className = !isStreet
+        ? "px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white cursor-pointer"
+        : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer";
+    }
+
+    function copyGeoMapsUrl() {
+      const href = document.getElementById("geo-external-gmaps").href;
+      const temp = document.createElement("input");
+      temp.value = href;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("Enlace de Google Maps copiado para pegar en el navegador o WhatsApp.");
+    }
+
+    function openExternalGmapsSafe(e) {
+      const link = document.getElementById("geo-external-gmaps");
+      const href = link.href;
+      const win = window.open(href, "_blank", "noopener,noreferrer");
+      if (win) {
+        e.preventDefault();
+      }
+    }
+
+    function updateExternalGmapsLink(lat, lng, labelText) {
+      const link = document.getElementById("geo-external-gmaps");
+      if (!link) return;
+      const q = (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng))
+        ? `${lat},${lng}`
+        : encodeURIComponent((labelText || "Zárate") + ", Zárate, Buenos Aires");
+      link.href = `https://maps.google.com/?q=${q}`;
+    }
+
+    function setupGeoPickerMap(lat, lng, hasPoint, labelText, allowClick) {
+      geoSelectedLat = hasPoint ? lat : null;
+      geoSelectedLng = hasPoint ? lng : null;
+      geoSelectedLabel = labelText || "";
+
+      updateExternalGmapsLink(geoSelectedLat, geoSelectedLng, labelText);
+
+      const info = document.getElementById("geo-selected-info");
+      info.textContent = hasPoint
+        ? `📌 Coordenadas: ${lat.toFixed(5)}, ${lng.toFixed(5)}`
+        : (allowClick ? "Tocá en el mapa para marcar la ubicación exacta." : (labelText || "Vista de Zárate"));
+
+      setTimeout(() => {
+        if (!geoPickerMap) {
+          geoPickerMap = L.map("geo-picker-map").setView([lat, lng], hasPoint ? 16 : 13);
+          geoStreetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "© OpenStreetMap · Zárate"
+          });
+          geoSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+            attribution: "© Esri Satélite · Zárate"
+          });
+          geoStreetLayer.addTo(geoPickerMap);
+        } else {
+          geoPickerMap.setView([lat, lng], hasPoint ? 16 : 13);
+        }
+        geoPickerMap.invalidateSize();
+
+        if (geoPickerMarker) {
+          geoPickerMap.removeLayer(geoPickerMarker);
+          geoPickerMarker = null;
+        }
+        if (hasPoint) {
+          geoPickerMarker = L.marker([lat, lng]).addTo(geoPickerMap);
+        }
+
+        geoPickerMap.off("click");
+        if (allowClick) {
+          geoPickerMap.on("click", function(e) {
+            geoSelectedLat = e.latlng.lat;
+            geoSelectedLng = e.latlng.lng;
+            if (geoPickerMarker) {
+              geoPickerMarker.setLatLng(e.latlng);
+            } else {
+              geoPickerMarker = L.marker(e.latlng).addTo(geoPickerMap);
+            }
+            document.getElementById("geo-selected-info").textContent = `📌 Punto seleccionado: ${geoSelectedLat.toFixed(5)}, ${geoSelectedLng.toFixed(5)}`;
+            updateExternalGmapsLink(geoSelectedLat, geoSelectedLng, geoSelectedLabel);
+          });
+        }
+      }, 150);
+    }
+
+    async function searchAddressOnGeoMap() {
+      const q = document.getElementById("geo-search-input").value.trim();
+      if (!q) {
+        showToast("Escribí una calle, plaza o barrio de Zárate para buscar.");
+        return;
+      }
+      geoSelectedLabel = q;
+      const isContactMode = geoPickerMode.startsWith("contact-");
+      const prefix = geoPickerMode === "contact-edit" ? "edit-c-"
+        : geoPickerMode === "contact-new" ? "c-"
+        : geoPickerMode === "edit" ? "edit-ev-" : "ev-";
+      const locInput = document.getElementById(`${prefix}${isContactMode ? "address" : "location"}`);
+      if (locInput && !locInput.value.trim()) locInput.value = q;
+
+      updateExternalGmapsLink(null, null, q);
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q + ", Zárate, Buenos Aires, Argentina")}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.length) {
+          const lat = parseFloat(data[0].lat);
+          const lng = parseFloat(data[0].lon);
+          geoSelectedLat = lat;
+          geoSelectedLng = lng;
+          if (geoPickerMap) {
+            geoPickerMap.setView([lat, lng], 16);
+            if (geoPickerMarker) geoPickerMarker.setLatLng([lat, lng]);
+            else geoPickerMarker = L.marker([lat, lng]).addTo(geoPickerMap);
+          }
+          document.getElementById("geo-selected-info").textContent = `📌 Ubicado: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          updateExternalGmapsLink(lat, lng, q);
+        } else {
+          showToast("No se encontró esa dirección exacta; podés marcar el punto tocando el mapa.");
+        }
+      } catch (err) {
+        showToast("Tocá directamente sobre el mapa para marcar el punto.");
+      }
+    }
+
+    async function geocodeAddressQuietly(address) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address + ", Zárate, Buenos Aires, Argentina")}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.length && geoPickerMap) {
+          const lat = parseFloat(data[0].lat);
+          const lng = parseFloat(data[0].lon);
+          geoPickerMap.setView([lat, lng], 16);
+          if (geoPickerMarker) geoPickerMarker.setLatLng([lat, lng]);
+          else geoPickerMarker = L.marker([lat, lng]).addTo(geoPickerMap);
+          document.getElementById("geo-selected-info").textContent = `📌 ${address}`;
+          updateExternalGmapsLink(lat, lng, address);
+        }
+      } catch (e) {}
+    }
+
+    function openEventViewerById(id) {
+      const ev = appState.events.find(x => x.id === id);
+      if (ev) openEventLocationViewer(ev);
+    }
+
+    function openEventLocationViewer(ev) {
+      geoPickerMode = "view";
+      document.getElementById("geo-picker-title").textContent = `📍 ${ev.title}`;
+      document.getElementById("geo-picker-subtitle").textContent = `${ev.date} · ${formatEventTimeRange(ev)}${ev.location ? " — " + ev.location : ""}`;
+      document.getElementById("geo-picker-search-bar").classList.add("hidden");
+      document.getElementById("geo-confirm-btn").classList.add("hidden");
+      document.getElementById("geo-picker-modal").classList.remove("hidden");
+
+      const hasCoords = typeof ev.lat === "number" && typeof ev.lng === "number";
+      const lat = hasCoords ? ev.lat : -34.0981;
+      const lng = hasCoords ? ev.lng : -59.0285;
+      setupGeoPickerMap(lat, lng, hasCoords, ev.location || ev.title, false);
+      if (!hasCoords && ev.location) {
+        geocodeAddressQuietly(ev.location);
+      }
+    }
+
+    function confirmGeoLocation() {
+      if (geoSelectedLat === null || geoSelectedLng === null) {
+        showToast("Tocá un punto en el mapa o buscá una dirección primero.");
+        return;
+      }
+      if (geoPickerMode === "contact-new" || geoPickerMode === "contact-edit") {
+        const prefix = geoPickerMode === "contact-edit" ? "edit-c-" : "c-";
+        document.getElementById(`${prefix}lat`).value = geoSelectedLat;
+        document.getElementById(`${prefix}lng`).value = geoSelectedLng;
+        const badge = document.getElementById(`${prefix}coords-badge`);
+        if (badge) {
+          badge.textContent = `📌 Ubicación fijada: ${geoSelectedLat.toFixed(5)}, ${geoSelectedLng.toFixed(5)}`;
+          badge.classList.remove("hidden");
+        }
+      } else {
+        const prefix = geoPickerMode === "edit" ? "edit-ev-" : "ev-";
+        document.getElementById(`${prefix}lat`).value = geoSelectedLat;
+        document.getElementById(`${prefix}lng`).value = geoSelectedLng;
+        const badge = document.getElementById(`${prefix}coords-badge`);
+        if (badge) {
+          badge.textContent = `📌 Ubicación fijada: ${geoSelectedLat.toFixed(5)}, ${geoSelectedLng.toFixed(5)}`;
+          badge.classList.remove("hidden");
+        }
+      }
+      closeModal("geo-picker-modal");
+      showToast("Ubicación confirmada en el mapa.");
+    }
+
+    function renderEvents() {
+      const perms = getCurrentPermissions();
+      const listEl = document.getElementById("events-list");
+      const dashEl = document.getElementById("dashboard-upcoming-events");
+      const todayISO = getLocalTodayISO();
+      const plus7ISO = getLocalFutureISO(7);
+
+      const visibleEvents = appState.events.filter(ev => canViewEvent(ev));
+      const filteredEvents = visibleEvents.filter(ev => {
+        if (agendaFilterMode === "hoy") return ev.date === todayISO;
+        if (agendaFilterMode === "7dias") return ev.date >= todayISO && ev.date <= plus7ISO;
+        return true;
+      });
+
+      if (listEl) {
+        if (!filteredEvents.length) {
+          listEl.innerHTML = `<div class="py-10 text-center text-slate-400 text-xs">No hay actividades agendadas para este filtro.</div>`;
+        } else {
+          listEl.innerHTML = filteredEvents.map(ev => {
+            const canDelete = perms.canDeleteAny || ev.createdBy === currentUser?.name;
+            const hasLoc = Boolean(ev.location) || (typeof ev.lat === "number" && typeof ev.lng === "number");
+            return `
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition flex items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold">${ev.date} · ${formatEventTimeRange(ev)}</span>
+                    <span class="text-[11px] text-slate-400">por ${ev.createdBy || "Sistema"}</span>
+                  </div>
+                  <h4 class="font-bold text-slate-900 text-sm">${ev.title}</h4>
+                  ${hasLoc ? `<p class="text-xs text-sky-700 font-medium cursor-pointer hover:underline" onclick="openEventViewerById('${ev.id}')">📍 ${ev.location || "Punto geolocalizado en mapa"}</p>` : ""}
+                  ${ev.notes ? `<p class="text-xs text-slate-600 line-clamp-2">${ev.notes}</p>` : ""}
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                  <button type="button" onclick="openViewEvent('${ev.id}')" title="Ver detalle" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 text-slate-700 text-xs font-semibold cursor-pointer">👁️ Ver</button>
+                  <button type="button" onclick="openEditEvent('${ev.id}')" title="Editar actividad" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-amber-50 text-slate-700 text-xs font-semibold cursor-pointer">✏️</button>
+                  ${canDelete ? `<button type="button" onclick="deleteEvent('${ev.id}')" title="Eliminar actividad" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold cursor-pointer">✕</button>` : ""}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      if (dashEl) {
+        const upcoming = visibleEvents.filter(ev => ev.date >= todayISO).slice(0, 3);
+        dashEl.innerHTML = upcoming.length
+          ? upcoming.map(ev => `
+              <div onclick="openViewEvent('${ev.id}')" class="p-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-sky-50/60 transition cursor-pointer space-y-1">
+                <span class="text-[11px] font-bold text-sky-700">${ev.date} · ${formatEventTimeRange(ev)}</span>
+                <p class="font-bold text-slate-900 text-sm truncate">${ev.title}</p>
+                <p class="text-xs text-slate-500 truncate">${ev.location || "Actividad territorial"}</p>
+              </div>
+            `).join("")
+          : `<p class="text-xs text-slate-400 col-span-3">Sin actividades próximas agendadas.</p>`;
+      }
+    }
+
+    // DASHBOARD CHARTS
+    function renderDashboard() {
+      const total = appState.contacts.length;
+      const affiliates = appState.contacts.filter(c => c.affiliated === "Sí").length;
+      const supporters = appState.contacts.filter(c => ["Núcleo Duro", "Referente", "Militante", "Simpatizante"].includes(c.affinity)).length;
+      const undecided = appState.contacts.filter(c => c.affinity === "Indeciso").length;
+
+      document.getElementById("kpi-total-contacts").textContent = total;
+      document.getElementById("kpi-affiliates").textContent = affiliates;
+      document.getElementById("kpi-affiliates-pct").textContent = total ? `${Math.round((affiliates / total) * 100)}% del padrón relevado` : "0% del padrón relevado";
+      document.getElementById("kpi-supporters").textContent = supporters;
+      document.getElementById("kpi-undecided").textContent = `${undecided} indecisos a fidelizar`;
+
+      const zoneCountsMap = {};
+      appState.contacts.forEach(c => {
+        const key = `${c.zone} (${c.city || inferCityFromZone(c.zone)})`;
+        zoneCountsMap[key] = (zoneCountsMap[key] || 0) + 1;
+      });
+      const sortedZones = Object.entries(zoneCountsMap).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      const zones = sortedZones.length ? sortedZones.map(x => x[0]) : ["Centro (Zárate)", "Villa Fox (Zárate)", "Centro (Lima)"];
+      const zoneCounts = sortedZones.length ? sortedZones.map(x => x[1]) : [0, 0, 0];
+
+      const ctxZ = document.getElementById("chart-zones");
+      if (ctxZ) {
+        if (zonesChart) zonesChart.destroy();
+        zonesChart = new Chart(ctxZ, {
+          type: "bar",
+          data: {
+            labels: zones,
+            datasets: [{ label: "Contactos", data: zoneCounts, backgroundColor: "#0284c7", borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+
+      const affLabels = ["Núcleo Duro", "Referente", "Militante", "Simpatizante", "Indeciso", "Opositor"];
+      const affCounts = affLabels.map(l => appState.contacts.filter(c => c.affinity === l).length);
+      const ctxA = document.getElementById("chart-affinity");
+      if (ctxA) {
+        if (affinityChart) affinityChart.destroy();
+        affinityChart = new Chart(ctxA, {
+          type: "doughnut",
+          data: {
+            labels: affLabels,
+            datasets: [{ data: affCounts, backgroundColor: ["#7e22ce", "#4338ca", "#1d4ed8", "#10b981", "#f59e0b", "#94a3b8"] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    // MAPA LEAFLET
+    function initOrRefreshMap() {
+      if (!mapInstance) {
+        mapInstance = L.map("map").setView([-34.0981, -59.0285], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap · Proyecto Zárate 2027"
+        }).addTo(mapInstance);
+        markersLayer = L.layerGroup().addTo(mapInstance);
+      }
+      mapInstance.invalidateSize();
+      markersLayer.clearLayers();
+
+      const perms = getCurrentPermissions();
+      const filterCity = document.getElementById("map-filter-city")?.value || "";
+      const filterZone = document.getElementById("map-filter-zone")?.value || "";
+      const filterAffinity = document.getElementById("map-filter-affinity")?.value || "";
+
+      const visibleContacts = appState.contacts.filter(c => {
+        if (perms.onlyOwnZoneContacts && currentUser?.zone && c.zone !== currentUser.zone) return false;
+        const cCity = c.city || inferCityFromZone(c.zone);
+        if (filterCity && cCity !== filterCity) return false;
+        if (filterZone && c.zone !== filterZone) return false;
+        if (filterAffinity && c.affinity !== filterAffinity) return false;
+        return true;
+      });
+
+      const bounds = [];
+      visibleContacts.forEach((c, i) => {
+        const cCity = c.city || inferCityFromZone(c.zone);
+        const hasExactCoords = typeof c.lat === "number" && typeof c.lng === "number";
+        const base = getZoneCoords(cCity, c.zone);
+        const lat = hasExactCoords ? c.lat : base[0] + ((i % 7) - 3) * 0.0012;
+        const lng = hasExactCoords ? c.lng : base[1] + ((i % 5) - 2) * 0.0012;
+        bounds.push([lat, lng]);
+        const color = c.affinity === "Núcleo Duro" ? "#7e22ce"
+          : c.affinity === "Referente" ? "#4338ca"
+          : c.affinity === "Militante" ? "#2563eb"
+          : c.affinity === "Simpatizante" ? "#10b981"
+          : c.affinity === "Indeciso" ? "#f59e0b"
+          : "#64748b";
+        const gmapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
+        L.circleMarker([lat, lng], { radius: 8, fillColor: color, color: "#fff", weight: 2, fillOpacity: 0.92 })
+          .bindPopup(`
+            <strong>${c.lastname}, ${c.firstname}</strong><br/>
+            ${cCity} · ${c.zone}<br/>
+            ${c.address || "Sin dirección exacta"}<br/>
+            Posicionamiento: <strong>${c.affinity}</strong><br/>
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:bold;">Abrir en Google Maps ↗</a>
+          `)
+          .addTo(markersLayer);
+      });
+
+      if (bounds.length) {
+        mapInstance.fitBounds(bounds, { padding: [35, 35], maxZoom: 15 });
+      } else if (filterCity === "Lima") {
+        mapInstance.setView([-34.0458, -59.1983], 14);
+      } else if (filterCity === "Escalada / Zona Islas") {
+        mapInstance.setView([-34.1650, -59.0920], 13);
+      } else {
+        mapInstance.setView([-34.0981, -59.0285], 13);
+      }
+    }
+
+    // EQUIPO Y CAMBIO DE NIVELES
+    function renderTeam() {
+      const perms = getCurrentPermissions();
+      const isRootAdmin = currentUser?.role === "Administrador";
+      const roleBadges = {
+        "Administrador": "bg-purple-100 text-purple-800",
+        "Jefatura de Campaña": "bg-blue-100 text-blue-800",
+        "Redes y Medios": "bg-amber-100 text-amber-800",
+        "Referentes Barriales": "bg-emerald-100 text-emerald-800",
+        "Militante": "bg-sky-100 text-sky-800"
+      };
+
+      document.getElementById("team-list").innerHTML = appState.users.map((u, idx) => {
+        const r = u.role || "Referentes Barriales";
+        const badge = roleBadges[r] || "bg-slate-100 text-slate-700";
+        const canEditThisUser = perms.canManageRoles && u.username !== "admin" && (isRootAdmin || r !== "Administrador");
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full pj-gradient text-white font-bold flex items-center justify-center flex-shrink-0">${u.name.charAt(0).toUpperCase()}</div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-slate-900 truncate">${u.name}</p>
+                <p class="text-xs text-slate-500 truncate">@${u.username} · ${u.zone}</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${r}</span>
+              </div>
+            </div>
+            ${canEditThisUser ? `
+              <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500">Nivel:</span>
+                <select onchange="changeUserRole(${idx}, this.value)" class="px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+                  <option value="Militante" ${r === "Militante" ? "selected" : ""}>Militante</option>
+                  <option value="Referentes Barriales" ${r === "Referentes Barriales" ? "selected" : ""}>Referentes Barriales</option>
+                  <option value="Redes y Medios" ${r === "Redes y Medios" ? "selected" : ""}>Redes y Medios</option>
+                  <option value="Jefatura de Campaña" ${r === "Jefatura de Campaña" ? "selected" : ""}>Jefatura de Campaña</option>
+                  ${isRootAdmin ? `<option value="Administrador" ${r === "Administrador" ? "selected" : ""}>Administrador</option>` : ""}
+                </select>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeUserRole(idx, newRole) {
+      if (!appState.users[idx]) return;
+      appState.users[idx].role = newRole;
+      pushToCloud();
+      renderTeam();
+      showToast(`Nivel actualizado a ${newRole}.`);
+    }
+
+    // MODALES DE NUBE, RESPALDO Y CÓDIGO
+    function openCloudModal() {
+      document.getElementById("firebase-url-input").value = appState.firebaseUrl || DEFAULT_FIREBASE_URL;
+      document.getElementById("cloud-modal").classList.remove("hidden");
+    }
+
+    function saveCloudConfig() {
+      appState.firebaseUrl = document.getElementById("firebase-url-input").value.trim() || DEFAULT_FIREBASE_URL;
+      persistLocal();
+      syncFromCloud(false);
+      closeModal("cloud-modal");
+    }
+
+    function forceSyncNow() {
+      syncFromCloud(false);
+      syncPadronFromCloud(false);
+    }
+
+    function openBackupModal() {
+      document.getElementById("backup-textarea").value = JSON.stringify(appState, null, 2);
+      document.getElementById("backup-modal").classList.remove("hidden");
+    }
+
+    function downloadBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Respaldo_Proyecto_Zarate_2027.json";
+      a.click();
+    }
+
+    function copyBackupText() {
+      const ta = document.getElementById("backup-textarea");
+      ta.select();
+      document.execCommand("copy");
+      showToast("Respaldo copiado al portapapeles.");
+    }
+
+    function restoreFromTextarea() {
+      try {
+        const parsed = JSON.parse(document.getElementById("backup-textarea").value);
+        appState = { ...appState, ...parsed };
+        pushToCloud();
+        refreshAllViews();
+        closeModal("backup-modal");
+        showToast("Datos restaurados y sincronizados.");
+      } catch (e) {
+        showToast("El texto pegado no es un respaldo JSON válido.");
+      }
+    }
+
+    function openDownloadAppModal() {
+      document.getElementById("app-source-textarea").value = buildCleanHTMLSource();
+      document.getElementById("download-app-modal").classList.remove("hidden");
+    }
+
+    function buildCleanHTMLSource() {
+      const clone = document.documentElement.cloneNode(true);
+      const loginEl = clone.querySelector("#login-screen");
+      const shellEl = clone.querySelector("#app-shell");
+      if (loginEl) loginEl.classList.remove("hidden");
+      if (shellEl) shellEl.classList.add("hidden");
+      ["download-app-modal", "backup-modal", "cloud-modal", "geo-picker-modal", "edit-event-modal", "view-event-modal", "edit-contact-modal", "padron-matches-modal", "confirm-modal", "toast-modal"].forEach(id => {
+        const m = clone.querySelector(`#${id}`);
+        if (m) m.classList.add("hidden");
+      });
+      const mapEl = clone.querySelector("#map");
+      if (mapEl) mapEl.innerHTML = "";
+      const geoMapEl = clone.querySelector("#geo-picker-map");
+      if (geoMapEl) geoMapEl.innerHTML = "";
+      const taEl = clone.querySelector("#app-source-textarea");
+      if (taEl) taEl.textContent = "";
+      return "<!DOCTYPE html>\n" + clone.outerHTML;
+    }
+
+    function downloadAppHTMLFile() {
+      const content = buildCleanHTMLSource();
+      try {
+        const blob = new Blob([content], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.style.display = "none";
+        a.href = url;
+        a.download = "index.html";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1500);
+        showToast("Descargando index.html limpio (si la vista previa bloquea descargas, usá 'Copiar Código').");
+      } catch (err) {
+        copyAppSource();
+        showToast("El navegador bloqueó la descarga directa; el código ya quedó copiado al portapapeles.");
+      }
+    }
+
+    function copyAppSource() {
+      const ta = document.getElementById("app-source-textarea");
+      ta.value = buildCleanHTMLSource();
+      ta.select();
+      document.execCommand("copy");
+      showToast("Código completo copiado al portapapeles.");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+
+</body></html>

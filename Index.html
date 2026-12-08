@@ -524,7 +524,7 @@
         </div>
       </section>
 
-      <!-- VISTA 5: TAREAS PENDIENTES (SOLO ADMINISTRADOR Y JEFATURA DE CAMPAÑA) -->
+      <!-- VISTA 5: TAREAS PENDIENTES -->
       <section id="view-tareas" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 class="font-bold text-slate-900 text-base mb-1">📋 Cargar Tarea Pendiente</h3>
@@ -556,7 +556,7 @@
         </div>
       </section>
 
-      <!-- VISTA 6: POSTEOS PENDIENTES (SOLO ADMIN, JEFATURA Y REDES) -->
+      <!-- VISTA 6: POSTEOS PENDIENTES -->
       <section id="view-posteos" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 class="font-bold text-slate-900 text-base mb-1">📱 Cargar Posteo / Pieza de Redes Pendiente</h3>
@@ -589,7 +589,7 @@
         </div>
       </section>
 
-      <!-- VISTA 7: VIDEO RESUMEN (SOLO ADMIN, JEFATURA Y REDES) -->
+      <!-- VISTA 7: VIDEO RESUMEN -->
       <section id="view-videos" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 class="font-bold text-slate-900 text-base mb-1">🎬 Cargar Tarea de Video Resumen</h3>
@@ -1390,7 +1390,7 @@
       document.getElementById("toast-message").textContent = msg;
       box.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 4500);
     }
 
     function askConfirm(text, onConfirm) {
@@ -1412,17 +1412,22 @@
       if (hq) hq.textContent = `"${q.text}"`;
     }
 
-    let initialCloudSyncDone = false;
+    function normalizeCollection(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter(Boolean);
+      if (typeof raw === "object") return Object.values(raw).filter(Boolean);
+      return [];
+    }
 
     function mergeById(localArr, remoteArr, idField = "id") {
       const deletedSet = new Set(Array.isArray(appState.deletedIds) ? appState.deletedIds : []);
       const map = new Map();
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
+      normalizeCollection(remoteArr).forEach(item => {
         if (item && item[idField] && !deletedSet.has(item[idField])) {
           map.set(item[idField], item);
         }
       });
-      (Array.isArray(localArr) ? localArr : []).forEach(item => {
+      normalizeCollection(localArr).forEach(item => {
         if (item && item[idField] && !deletedSet.has(item[idField])) {
           const existing = map.get(item[idField]);
           if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
@@ -1435,10 +1440,10 @@
 
     function mergeUsers(localUsers, remoteUsers) {
       const map = new Map();
-      (Array.isArray(remoteUsers) ? remoteUsers : []).forEach(u => {
+      normalizeCollection(remoteUsers).forEach(u => {
         if (u && u.username) map.set(u.username.toLowerCase(), u);
       });
-      (Array.isArray(localUsers) ? localUsers : []).forEach(u => {
+      normalizeCollection(localUsers).forEach(u => {
         if (u && u.username && !map.has(u.username.toLowerCase())) {
           map.set(u.username.toLowerCase(), u);
         }
@@ -1467,9 +1472,11 @@
           appState = { ...appState, ...parsed };
           if (!appState.firebaseUrl) appState.firebaseUrl = DEFAULT_FIREBASE_URL;
           if (!appState.customBarrios) appState.customBarrios = { "Zárate": [], "Lima": [], "Escalada / Zona Islas": [] };
-          if (!Array.isArray(appState.tareas)) appState.tareas = [];
-          if (!Array.isArray(appState.posteos)) appState.posteos = [];
-          if (!Array.isArray(appState.videos)) appState.videos = [];
+          appState.contacts = normalizeCollection(appState.contacts);
+          appState.events = normalizeCollection(appState.events);
+          appState.tareas = normalizeCollection(appState.tareas);
+          appState.posteos = normalizeCollection(appState.posteos);
+          appState.videos = normalizeCollection(appState.videos);
           if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
           appState.users = mergeUsers(appState.users, []);
         } catch (e) { console.error(e); }
@@ -1493,11 +1500,12 @@
       syncFromCloud(true).then(() => {
         syncPadronFromCloud(true);
       });
+      // Sincronización periódica cada 30s para ahorrar ancho de banda
       setInterval(() => {
-        if (!isSavingToCloud && (Date.now() - lastLocalMutationTs > 6000)) {
+        if (!isSavingToCloud && (Date.now() - lastLocalMutationTs > 8000)) {
           syncFromCloud(true);
         }
-      }, 15000);
+      }, 30000);
     }
 
     function persistLocal() {
@@ -1621,6 +1629,51 @@
       } catch (e) {}
     }
 
+    // GUARDADO ATÓMICO POR REGISTRO EN FIREBASE (EVITA SOBREESCRITURA Y CONSUMO EXCESIVO)
+    async function saveSingleRecordToCloud(collection, record) {
+      lastLocalMutationTs = Date.now();
+      persistLocal();
+      const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      if (!url || !record || !record.id) return { ok: false, reason: "URL inválida" };
+      isSavingToCloud = true;
+      try {
+        updateCloudUI("syncing");
+        const res = await fetch(`${url}/zarate2027_items/${collection}/${encodeURIComponent(record.id)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          updateCloudUI("error");
+          return { ok: false, reason: `HTTP ${res.status} ${errText}`.slice(0, 90) };
+        }
+        lastLocalMutationTs = Date.now();
+        updateCloudUI("online");
+        return { ok: true };
+      } catch (err) {
+        updateCloudUI("error");
+        return { ok: false, reason: err?.message || "Error de red" };
+      } finally {
+        isSavingToCloud = false;
+      }
+    }
+
+    async function deleteSingleRecordFromCloud(collection, id) {
+      lastLocalMutationTs = Date.now();
+      persistLocal();
+      const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
+      if (!url || !id) return;
+      isSavingToCloud = true;
+      try {
+        await fetch(`${url}/zarate2027_items/${collection}/${encodeURIComponent(id)}.json`, { method: "DELETE" });
+        await pushToCloud();
+      } catch (e) {
+      } finally {
+        isSavingToCloud = false;
+      }
+    }
+
     async function pushToCloud() {
       lastLocalMutationTs = Date.now();
       persistLocal();
@@ -1629,38 +1682,6 @@
       isSavingToCloud = true;
       try {
         updateCloudUI("syncing");
-        // Traer cambios remotos antes de escribir para no pisar registros de otros compañeros
-        try {
-          const preRes = await fetch(`${url}/zarate2027.json`);
-          if (preRes.ok) {
-            const remoteData = await preRes.json();
-            if (remoteData) {
-              if (Array.isArray(remoteData.users) && remoteData.users.length) {
-                appState.users = mergeUsers(appState.users, remoteData.users);
-              }
-              if (Array.isArray(remoteData.contacts)) {
-                appState.contacts = mergeById(appState.contacts, remoteData.contacts);
-              }
-              if (Array.isArray(remoteData.events)) {
-                appState.events = mergeById(appState.events, remoteData.events);
-                appState.events.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
-              }
-              if (remoteData.customBarrios) {
-                appState.customBarrios = mergeCustomBarrios(appState.customBarrios, remoteData.customBarrios);
-              }
-              if (Array.isArray(remoteData.tareas)) {
-                appState.tareas = mergeById(appState.tareas, remoteData.tareas);
-              }
-              if (Array.isArray(remoteData.posteos)) {
-                appState.posteos = mergeById(appState.posteos, remoteData.posteos);
-              }
-              if (Array.isArray(remoteData.videos)) {
-                appState.videos = mergeById(appState.videos, remoteData.videos);
-              }
-            }
-          }
-        } catch (e) {}
-
         const payload = {
           users: appState.users,
           contacts: appState.contacts,
@@ -1676,13 +1697,17 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        initialCloudSyncDone = true;
+        if (!res.ok) {
+          updateCloudUI("error");
+          showToast(`Error al guardar en Firebase (HTTP ${res.status}). Revisá la URL en Nube.`);
+          return false;
+        }
         lastLocalMutationTs = Date.now();
-        persistLocal();
-        updateCloudUI(res.ok ? "online" : "error");
-        return res.ok;
+        updateCloudUI("online");
+        return true;
       } catch (err) {
         updateCloudUI("error");
+        showToast(`Sin conexión con Firebase: ${err?.message || "revisá internet"}`);
         return false;
       } finally {
         isSavingToCloud = false;
@@ -1694,46 +1719,50 @@
       const url = (appState.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/$/, "");
       if (!url) return;
       try {
-        const res = await fetch(`${url}/zarate2027.json`);
-        if (!res.ok) { updateCloudUI("error"); return; }
+        const [resMain, resItems] = await Promise.all([
+          fetch(`${url}/zarate2027.json`),
+          fetch(`${url}/zarate2027_items.json`)
+        ]);
+        if (!resMain.ok) { updateCloudUI("error"); return; }
         if (isSavingToCloud) return;
-        const data = await res.json();
+
+        const data = await resMain.json();
+        const itemsData = resItems.ok ? await resItems.json() : null;
+
         if (data) {
-          if (Array.isArray(data.users) && data.users.length) {
-            appState.users = mergeUsers(appState.users, data.users);
-          }
-          if (Array.isArray(data.contacts)) {
-            appState.contacts = mergeById(appState.contacts, data.contacts);
-          }
-          if (Array.isArray(data.events)) {
-            appState.events = mergeById(appState.events, data.events);
-            appState.events.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
-          }
+          if (data.users) appState.users = mergeUsers(appState.users, data.users);
+          if (data.contacts) appState.contacts = mergeById(appState.contacts, data.contacts);
+          if (data.events) appState.events = mergeById(appState.events, data.events);
           if (data.customBarrios) {
             appState.customBarrios = mergeCustomBarrios(appState.customBarrios, data.customBarrios);
             refreshAllBarriosDropdowns();
           }
-          if (Array.isArray(data.tareas)) {
-            appState.tareas = mergeById(appState.tareas, data.tareas);
-          }
-          if (Array.isArray(data.posteos)) {
-            appState.posteos = mergeById(appState.posteos, data.posteos);
-          }
-          if (Array.isArray(data.videos)) {
-            appState.videos = mergeById(appState.videos, data.videos);
-          }
-          persistLocal();
-          if (currentUser) {
-            const refreshedUser = appState.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
-            if (refreshedUser) {
-              currentUser = refreshedUser;
-              sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-              applyRolePermissionsUI();
-            }
-            refreshAllViews();
-          }
+          if (data.tareas) appState.tareas = mergeById(appState.tareas, data.tareas);
+          if (data.posteos) appState.posteos = mergeById(appState.posteos, data.posteos);
+          if (data.videos) appState.videos = mergeById(appState.videos, data.videos);
         }
-        initialCloudSyncDone = true;
+
+        if (itemsData) {
+          if (itemsData.contacts) appState.contacts = mergeById(appState.contacts, itemsData.contacts);
+          if (itemsData.events) appState.events = mergeById(appState.events, itemsData.events);
+          if (itemsData.tareas) appState.tareas = mergeById(appState.tareas, itemsData.tareas);
+          if (itemsData.posteos) appState.posteos = mergeById(appState.posteos, itemsData.posteos);
+          if (itemsData.videos) appState.videos = mergeById(appState.videos, itemsData.videos);
+        }
+
+        appState.events.sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+        appState.contacts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+        persistLocal();
+        if (currentUser) {
+          const refreshedUser = appState.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+          if (refreshedUser) {
+            currentUser = refreshedUser;
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            applyRolePermissionsUI();
+          }
+          refreshAllViews();
+        }
         updateCloudUI("online");
         if (!silent) showToast("Sincronizado con Firebase en tiempo real.");
       } catch (e) {
@@ -1895,7 +1924,7 @@
       if (pKpi) pKpi.textContent = appState.padron.length.toLocaleString();
     }
 
-    function saveBoardItem(e, section) {
+    async function saveBoardItem(e, section) {
       e.preventDefault();
       const perms = getCurrentPermissions();
       if (!perms.tabs.includes(section)) {
@@ -1913,7 +1942,7 @@
       }
 
       if (!Array.isArray(appState[section])) appState[section] = [];
-      appState[section].unshift({
+      const newItem = {
         id: `${section}_${Date.now()}`,
         text,
         done: false,
@@ -1921,31 +1950,31 @@
         createdBy: currentUser ? currentUser.name : "Sistema",
         createdAt: new Date().toLocaleDateString("es-AR"),
         updatedAt: Date.now()
-      });
-
+      };
+      appState[section].unshift(newItem);
       textarea.value = "";
-      pushToCloud();
       renderBoardSection(section);
-      showToast("Elemento guardado y sincronizado.");
+      const res = await saveSingleRecordToCloud(section, newItem);
+      showToast(res.ok ? "Elemento guardado y sincronizado." : `Guardado local (${res.reason})`);
     }
 
-    function toggleBoardItemDone(section, id) {
+    async function toggleBoardItemDone(section, id) {
       if (!Array.isArray(appState[section])) return;
       const item = appState[section].find(x => x.id === id);
       if (!item) return;
       item.done = !item.done;
       item.updatedAt = Date.now();
-      pushToCloud();
       renderBoardSection(section);
+      await saveSingleRecordToCloud(section, item);
     }
 
     function deleteBoardItem(section, id) {
-      askConfirm("¿Eliminar este elemento de la lista?", () => {
+      askConfirm("¿Eliminar este elemento de la lista?", async () => {
         if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
         appState.deletedIds.push(id);
         appState[section] = (appState[section] || []).filter(x => x.id !== id);
-        pushToCloud();
         renderBoardSection(section);
+        await deleteSingleRecordFromCloud(section, id);
         showToast("Elemento eliminado.");
       });
     }
@@ -2311,7 +2340,6 @@
         updatedAt: Date.now()
       };
 
-      // Guardado inmediato local y en la nube sin esperar geocodificación externa
       appState.contacts.unshift(contact);
       e.target.reset();
       document.getElementById("c-lat").value = "";
@@ -2326,17 +2354,19 @@
       }
 
       refreshAllViews();
-      const synced = await pushToCloud();
-      refreshAllViews();
+      const res = await saveSingleRecordToCloud("contacts", contact);
 
       if (saveBtn) {
         saveBtn.disabled = false;
         saveBtn.textContent = "💾 Guardar Contacto";
       }
 
-      showToast(synced ? "Contacto guardado y sincronizado en la nube." : "Contacto guardado localmente.");
+      if (res.ok) {
+        showToast("Contacto guardado y visible en todos los dispositivos.");
+      } else {
+        showToast(`No se pudo subir a Firebase (${res.reason}). Revisá conexión o reglas.`);
+      }
 
-      // Geolocalización en segundo plano si tiene dirección y no tenía coordenadas manuales
       if ((lat === null || lng === null) && address) {
         geocodeContactAddress(address, city, zone).then(geo => {
           if (geo) {
@@ -2345,7 +2375,7 @@
               target.lat = geo.lat;
               target.lng = geo.lng;
               target.updatedAt = Date.now();
-              pushToCloud();
+              saveSingleRecordToCloud("contacts", target);
               renderContacts();
             }
           }
@@ -2477,8 +2507,8 @@
       };
       closeModal("edit-contact-modal");
       refreshAllViews();
-      await pushToCloud();
-      showToast("Contacto actualizado.");
+      const res = await saveSingleRecordToCloud("contacts", appState.contacts[idx]);
+      showToast(res.ok ? "Contacto actualizado en la nube." : `Actualizado local (${res.reason})`);
 
       if ((lat === null || lng === null) && address) {
         geocodeContactAddress(address, city, zone).then(geo => {
@@ -2488,7 +2518,7 @@
               target.lat = geo.lat;
               target.lng = geo.lng;
               target.updatedAt = Date.now();
-              pushToCloud();
+              saveSingleRecordToCloud("contacts", target);
               renderContacts();
             }
           }
@@ -2497,12 +2527,12 @@
     }
 
     function deleteContact(id) {
-      askConfirm("¿Eliminar este contacto de la base compartida?", () => {
+      askConfirm("¿Eliminar este contacto de la base compartida?", async () => {
         if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
         appState.deletedIds.push(id);
         appState.contacts = appState.contacts.filter(x => x.id !== id);
-        pushToCloud();
         refreshAllViews();
+        await deleteSingleRecordFromCloud("contacts", id);
         showToast("Contacto eliminado.");
       });
     }
@@ -2522,7 +2552,7 @@
       a.click();
     }
 
-    function saveEvent(e) {
+    async function saveEvent(e) {
       e.preventDefault();
       if (!getCurrentPermissions().canEditAgenda) {
         showToast("Tu nivel de acceso solo permite visualizar la agenda.");
@@ -2555,19 +2585,19 @@
       document.getElementById("ev-lng").value = "";
       document.getElementById("ev-coords-badge").classList.add("hidden");
       document.querySelectorAll('input[name="ev-roles"]').forEach(cb => cb.checked = true);
-      pushToCloud();
       refreshAllViews();
-      showToast("Actividad agregada a la agenda.");
+      const res = await saveSingleRecordToCloud("events", ev);
+      showToast(res.ok ? "Actividad agregada a la agenda." : `Guardado local (${res.reason})`);
     }
 
     function deleteEvent(id) {
       if (!getCurrentPermissions().canEditAgenda) return;
-      askConfirm("¿Eliminar esta actividad de la agenda?", () => {
+      askConfirm("¿Eliminar esta actividad de la agenda?", async () => {
         if (!Array.isArray(appState.deletedIds)) appState.deletedIds = [];
         appState.deletedIds.push(id);
         appState.events = appState.events.filter(x => x.id !== id);
-        pushToCloud();
         refreshAllViews();
+        await deleteSingleRecordFromCloud("events", id);
         showToast("Actividad eliminada.");
       });
     }
@@ -2639,7 +2669,7 @@
       document.getElementById("edit-event-modal").classList.remove("hidden");
     }
 
-    function updateEvent(e) {
+    async function updateEvent(e) {
       e.preventDefault();
       if (!getCurrentPermissions().canEditAgenda) return;
       const id = document.getElementById("edit-ev-id").value;
@@ -2667,9 +2697,9 @@
       };
       appState.events.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
       closeModal("edit-event-modal");
-      pushToCloud();
       refreshAllViews();
-      showToast("Actividad actualizada.");
+      const res = await saveSingleRecordToCloud("events", appState.events[idx]);
+      showToast(res.ok ? "Actividad actualizada." : `Actualizado local (${res.reason})`);
     }
 
     function openEventLocationPicker(mode) {

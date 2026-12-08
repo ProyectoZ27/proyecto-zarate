@@ -179,7 +179,6 @@
 
       <!-- VISTA 1 (INICIAL): AGENDA Y RECORRIDAS -->
       <section id="view-agenda" class="space-y-6">
-        <!-- Cronograma de Actividades (Arriba) -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
@@ -539,24 +538,21 @@
         </div>
       </section>
 
-      <!-- VISTA 5: TAREAS PENDIENTES -->
+      <!-- VISTA 5: TAREAS PENDIENTES (SOLO ADMINISTRADOR Y JEFATURA DE CAMPAÑA) -->
       <section id="view-tareas" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 class="font-bold text-slate-900 text-base mb-1">📋 Cargar Tarea Pendiente</h3>
-          <p class="text-xs text-slate-500 mb-4">Asigná tareas operativas y elegí qué niveles de usuario pueden verlas.</p>
+          <p class="text-xs text-slate-500 mb-4">Espacio exclusivo para Coordinación General y Jefatura de Campaña.</p>
           <form onsubmit="saveBoardItem(event, 'tareas')" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Detalle de la Tarea *</label>
               <textarea id="tareas-text" rows="2" required placeholder="Escribí la consigna, gestión o tarea pendiente..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Niveles de usuario que pueden ver esta tarea *</label>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Niveles habilitados para ver esta tarea *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                 <label class="flex items-center gap-2 font-medium text-slate-700"><input type="checkbox" name="tareas-roles" value="Administrador" checked disabled class="rounded text-sky-600"><span>Administrador</span></label>
                 <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="tareas-roles" value="Jefatura de Campaña" checked class="rounded text-sky-600"><span>Jefatura de Campaña</span></label>
-                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="tareas-roles" value="Redes y Medios" checked class="rounded text-sky-600"><span>Redes y Medios</span></label>
-                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="tareas-roles" value="Referentes Barriales" checked class="rounded text-sky-600"><span>Referentes Barriales</span></label>
-                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="tareas-roles" value="Militante" checked class="rounded text-sky-600"><span>Militante</span></label>
               </div>
             </div>
             <div class="flex justify-end">
@@ -607,24 +603,22 @@
         </div>
       </section>
 
-      <!-- VISTA 7: VIDEO RESUMEN -->
+      <!-- VISTA 7: VIDEO RESUMEN (SOLO ADMIN, JEFATURA Y REDES) -->
       <section id="view-videos" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <h3 class="font-bold text-slate-900 text-base mb-1">🎬 Cargar Tarea de Video Resumen</h3>
-          <p class="text-xs text-slate-500 mb-4">Planificá ediciones, reels y resúmenes audiovisuales indicando qué niveles pueden visualizarlos.</p>
+          <p class="text-xs text-slate-500 mb-4">Espacio exclusivo para Coordinación General, Jefatura de Campaña y Redes y Medios.</p>
           <form onsubmit="saveBoardItem(event, 'videos')" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Consigna / Guion / Tarea de Video *</label>
               <textarea id="videos-text" rows="2" required placeholder="Ej: Reel resumen semanal de caminatas en Lima y Villa Angus..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Niveles de usuario que pueden ver esta tarea *</label>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">Niveles habilitados para ver esta tarea *</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
                 <label class="flex items-center gap-2 font-medium text-slate-700"><input type="checkbox" name="videos-roles" value="Administrador" checked disabled class="rounded text-sky-600"><span>Administrador</span></label>
                 <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="videos-roles" value="Jefatura de Campaña" checked class="rounded text-sky-600"><span>Jefatura de Campaña</span></label>
                 <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="videos-roles" value="Redes y Medios" checked class="rounded text-sky-600"><span>Redes y Medios</span></label>
-                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="videos-roles" value="Referentes Barriales" checked class="rounded text-sky-600"><span>Referentes Barriales</span></label>
-                <label class="flex items-center gap-2 cursor-pointer font-medium text-slate-700"><input type="checkbox" name="videos-roles" value="Militante" checked class="rounded text-sky-600"><span>Militante</span></label>
               </div>
             </div>
             <div class="flex justify-end">
@@ -647,13 +641,13 @@
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-slate-900">Equipo, Niveles de Acceso y Referentes</h3>
-              <p class="text-xs text-slate-500">Estructura orgánica del Comando Territorial 2027. La asignación de niveles es potestad de Coordinación General.</p>
+              <h3 class="font-bold text-slate-900">Equipo, Niveles de Acceso y Referentes (<span id="team-total-count">1</span>)</h3>
+              <p class="text-xs text-slate-500">Visualizá todos los usuarios registrados y asigná sus niveles de acceso al sistema.</p>
             </div>
             <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
               <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">Administrador (Acceso Total)</span>
-              <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Jefatura de Campaña (Gestión, Agenda y Redes)</span>
-              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Redes y Medios (Agenda, Redes y Mapa)</span>
+              <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Jefatura de Campaña (Gestión, Agenda, Tareas y Redes)</span>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Redes y Medios (Agenda, Posteos, Videos y Mapa)</span>
               <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Referentes Barriales (Agenda Lectura, Mapa y Contactos Zona)</span>
               <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Militante (Agenda Lectura y Mapa)</span>
             </div>
@@ -1069,7 +1063,7 @@
         onlyOwnZoneContacts: false
       },
       "Redes y Medios": {
-        tabs: ["agenda", "mapa", "tareas", "posteos", "videos"],
+        tabs: ["agenda", "mapa", "posteos", "videos"],
         canEditAgenda: true,
         canUploadPadron: false,
         canManageRoles: false,
@@ -1078,7 +1072,7 @@
         onlyOwnZoneContacts: false
       },
       "Referentes Barriales": {
-        tabs: ["agenda", "contactos", "mapa", "tareas", "videos"],
+        tabs: ["agenda", "contactos", "mapa"],
         canEditAgenda: false,
         canUploadPadron: false,
         canManageRoles: false,
@@ -1087,7 +1081,7 @@
         onlyOwnZoneContacts: true
       },
       "Militante": {
-        tabs: ["agenda", "mapa", "tareas", "videos"],
+        tabs: ["agenda", "mapa"],
         canEditAgenda: false,
         canUploadPadron: false,
         canManageRoles: false,
@@ -1236,6 +1230,10 @@
 
     function isRootAdminUser() {
       return Boolean(currentUser && currentUser.username && currentUser.username.toLowerCase() === "admin");
+    }
+
+    function canManageUsersAndRoles() {
+      return Boolean(currentUser && (isRootAdminUser() || currentUser.role === "Administrador"));
     }
 
     function getBarriosForCity(city) {
@@ -1460,6 +1458,9 @@
           map.set(u.username.toLowerCase(), u);
         }
       });
+      if (!map.has("admin")) {
+        map.set("admin", { username: "admin", pass: "2027", name: "Coordinación General", zone: "Centro", role: "Administrador" });
+      }
       return Array.from(map.values());
     }
 
@@ -1484,6 +1485,7 @@
           if (!Array.isArray(appState.tareas)) appState.tareas = [];
           if (!Array.isArray(appState.posteos)) appState.posteos = [];
           if (!Array.isArray(appState.videos)) appState.videos = [];
+          appState.users = mergeUsers(appState.users, []);
         } catch (e) { console.error(e); }
       }
 
@@ -1667,7 +1669,7 @@
         const data = await res.json();
         if (data) {
           if (Array.isArray(data.users) && data.users.length) {
-            appState.users = initialCloudSyncDone ? data.users : mergeUsers(appState.users, data.users);
+            appState.users = mergeUsers(appState.users, data.users);
           }
           if (Array.isArray(data.contacts)) {
             appState.contacts = initialCloudSyncDone ? data.contacts : mergeById(appState.contacts, data.contacts);
@@ -1691,7 +1693,7 @@
           }
           persistLocal();
           if (currentUser) {
-            const refreshedUser = appState.users.find(u => u.username === currentUser.username);
+            const refreshedUser = appState.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
             if (refreshedUser) {
               currentUser = refreshedUser;
               sessionStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
@@ -1753,7 +1755,7 @@
       enterShell();
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById("reg-name").value.trim();
       const username = document.getElementById("reg-user").value.trim().toLowerCase();
@@ -1761,14 +1763,17 @@
       const pass = document.getElementById("reg-pass").value.trim();
       const errBox = document.getElementById("reg-error");
 
+      // Traer usuarios más recientes de Firebase antes de validar duplicados
+      await syncFromCloud(true);
+
       if (appState.users.some(x => x.username.toLowerCase() === username)) {
         errBox.textContent = "Ese nombre de usuario ya está registrado.";
         errBox.classList.remove("hidden");
         return;
       }
       errBox.classList.add("hidden");
-      // Todo alta pública entra como Militante; solo @admin asigna roles superiores
-      const newUser = { username, pass, name, zone, role: "Militante" };
+      // Todo alta pública entra como Militante; solo Administrador asigna niveles superiores
+      const newUser = { username, pass, name, zone, role: "Militante", registeredAt: new Date().toLocaleDateString("es-AR") };
       appState.users.push(newUser);
       currentUser = newUser;
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(newUser));
@@ -1844,6 +1849,9 @@
       });
       if (target === "mapa") setTimeout(initOrRefreshMap, 120);
       if (target === "dashboard") setTimeout(renderDashboard, 60);
+      if (target === "equipo") {
+        syncFromCloud(true).then(() => renderTeam());
+      }
     }
 
     function refreshAllViews() {
@@ -3032,9 +3040,12 @@
       }
     }
 
-    // EQUIPO Y CAMBIO DE NIVELES (SOLO @admin ASIGNA ROLES)
+    // EQUIPO Y CAMBIO DE NIVELES (ADMINISTRADOR VE TODOS LOS REGISTRADOS Y MODIFICA ACCESOS)
     function renderTeam() {
-      const isRoot = isRootAdminUser();
+      const canManage = canManageUsersAndRoles();
+      const countEl = document.getElementById("team-total-count");
+      if (countEl) countEl.textContent = appState.users.length;
+
       const roleBadges = {
         "Administrador": "bg-purple-100 text-purple-800",
         "Jefatura de Campaña": "bg-blue-100 text-blue-800",
@@ -3046,16 +3057,20 @@
       document.getElementById("team-list").innerHTML = appState.users.map((u, idx) => {
         const r = u.role || "Militante";
         const badge = roleBadges[r] || "bg-slate-100 text-slate-700";
-        const canEditThisUser = isRoot && u.username.toLowerCase() !== "admin";
+        const isPrimaryAdmin = u.username.toLowerCase() === "admin";
+        const canEditThisUser = canManage && !isPrimaryAdmin;
         return `
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full pj-gradient text-white font-bold flex items-center justify-center flex-shrink-0">${u.name.charAt(0).toUpperCase()}</div>
-              <div class="min-w-0">
-                <p class="font-bold text-sm text-slate-900 truncate">${u.name}</p>
-                <p class="text-xs text-slate-500 truncate">@${u.username} · ${u.zone}</p>
-                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${r}</span>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full pj-gradient text-white font-bold flex items-center justify-center flex-shrink-0">${u.name.charAt(0).toUpperCase()}</div>
+                <div class="min-w-0">
+                  <p class="font-bold text-sm text-slate-900 truncate">${u.name}</p>
+                  <p class="text-xs text-slate-500 truncate">@${u.username} · ${u.zone || "Sin barrio"}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${badge}">${r}</span>
+                </div>
               </div>
+              ${canEditThisUser ? `<button type="button" onclick="deleteUserAccount(${idx})" title="Eliminar usuario" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold cursor-pointer flex-shrink-0">✕</button>` : ""}
             </div>
             ${canEditThisUser ? `
               <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
@@ -3075,15 +3090,27 @@
     }
 
     function changeUserRole(idx, newRole) {
-      if (!isRootAdminUser()) {
-        showToast("Solo Coordinación General puede asignar niveles de usuario.");
+      if (!canManageUsersAndRoles()) {
+        showToast("Solo el Administrador puede asignar niveles de usuario.");
         return;
       }
       if (!appState.users[idx]) return;
       appState.users[idx].role = newRole;
       pushToCloud();
       renderTeam();
-      showToast(`Nivel actualizado a ${newRole}.`);
+      showToast(`Nivel de ${appState.users[idx].name} actualizado a ${newRole}.`);
+    }
+
+    function deleteUserAccount(idx) {
+      if (!canManageUsersAndRoles()) return;
+      const target = appState.users[idx];
+      if (!target || target.username.toLowerCase() === "admin") return;
+      askConfirm(`¿Eliminar el usuario "${target.name}" (@${target.username})?`, () => {
+        appState.users.splice(idx, 1);
+        pushToCloud();
+        renderTeam();
+        showToast("Usuario eliminado.");
+      });
     }
 
     // MODALES DE NUBE, RESPALDO Y CÓDIGO (BLOQUEADOS EXCEPTO PARA @admin)
